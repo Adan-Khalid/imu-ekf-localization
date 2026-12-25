@@ -1,6 +1,6 @@
 # 2. Design calculations
 
-Every filter setting here starts as a number computed from the problem, not from trial and error. `design/problem_statement.json` holds the inputs; `design/design_calculations.m` turns them into `reports/design/design_table.csv` (one row per quantity, with its unit, formula and a note). Once the phone's static log is measured, the same function runs again on the measured noise and writes `reports/design/design_table_measured.csv`. Tuning on the BROAD tuning trials is reported next to these values, never in place of them.
+Every filter setting here starts as a number computed from the problem, not from trial and error. `design/problem_statement.json` holds the inputs; `design/design_calculations.m` turns them into `reports/design/design_table.csv` (one row per quantity, with its unit, formula and a note). Once E01 has read the noise of the TUM VI static recording, the same function runs again on the measured noise and writes `reports/design/design_table_measured.csv`. Tuning on the BROAD tuning trials is reported next to these values, never in place of them.
 
 ## Inputs
 

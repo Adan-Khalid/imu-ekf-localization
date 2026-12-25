@@ -8,15 +8,15 @@ Every block (quaternion algebra, Allan variance, the three attitude filters, bot
 
 Rejected: the Navigation and Sensor Fusion toolboxes (`allanvar`, `imufilter`, `ahrsfilter`, `quaternion`). They would hide the parts this project is about.
 
-## D2. Data: phone, BROAD and simulation
+## D2. Data: TUM VI, BROAD and simulation
 
 | Option | Gives | Misses |
 | --- | --- | --- |
-| A. Phone (MATLAB Mobile) + BROAD + simulation | A long static log for a full Allan curve of a real sensor; continuous optical truth for the attitude filters; exact truth for the NEES test | One more data source to describe |
-| B. BROAD + simulation only | No recording work; truth for every attitude result | No long static log, so no bias instability or rate random walk from a real Allan curve |
-| C. Phone + simulation only | One sensor throughout | Attitude truth only at rest poses, so no continuous error curve and no NEES on real attitude data |
+| A. TUM VI + BROAD + simulation | One IMU with a 111 h static recording and motion-capture truth in handheld motion, so noise measured at rest is tested in motion on the same sensor; continuous optical truth with published reference results (BROAD, 6 and 9 axes); exact truth for the NEES test; all public | No magnetometer in TUM VI; downloads need byte ranges (D18) |
+| B. Own phone recordings + BROAD + simulation | An own sensor | A 2 h static log at most; phone truth only at rest poses of known angle, so no NEES of that sensor in motion; results others cannot rerun |
+| C. BROAD + simulation only | No extra source | No long static log, so no bias instability or rate random walk from a real Allan curve |
 
-Chosen: A. The phone gives a full Allan curve of a real sensor, BROAD gives continuous optical truth with published reference results to compare against, and simulation gives the exact truth a consistency test needs.
+Chosen: A. Option B was the first plan; it was replaced because TUM VI gives a far longer static recording and continuous truth for the same IMU, and anyone can rerun every number.
 
 ## D3. Attitude EKF: multiplicative (error-state) form
 
@@ -65,12 +65,12 @@ The NEES test runs on independent Monte Carlo runs (`fuse.eval.nees_test`):
 
 A band for the NEES averaged over runs and time together is not used: it treats correlated time steps as independent and is far too narrow.
 
-Cases for the robot EKF: noise set correctly; process noise 4 times too small and too large; measurement noise 4 times too small; a realistic mismatch (wheel and gyro scale errors, wheel slip) with the filter unchanged; and a grid of separate process and measurement scales. For the attitude EKF: correctly set noise in simulation (6 and 9 axes), then the inclination NEES on BROAD against its expected value 2. The failures are reported next to the passes.
+Cases for the robot EKF: noise set correctly; process noise 4 times too small and too large; measurement noise 4 times too small; a realistic mismatch (wheel and gyro scale errors, wheel slip) with the filter unchanged; and a grid of separate process and measurement scales. For the attitude EKF: correctly set noise in simulation (6 and 9 axes), then the inclination NEES on BROAD and on the TUM VI rooms against its expected value 2. The failures are reported next to the passes.
 
 ## D10. Splits that prevent leakage
 
 - BROAD: every tuned gain (complementary `τ`, Madgwick `β`, EKF extra accelerometer noise) is tuned on trials 01, 04, 06, 08, 10, 13, 15, 17 only (the first of each repeated undisturbed motion). Every other trial, including all combined and disturbed trials, is test only, and the code checks that the two sets do not overlap. The benchmark reproduction (D16) uses the benchmark's own published gain and tunes nothing.
-- Phone: the static log sets the noise; the rotation logs are test only.
+- TUM VI: the static recording sets the noise; rooms 1 and 2 tune the three gains; rooms 3 to 6 are test only.
 - UTIAS: two noise scales tuned on dataset 1; datasets 2 and 3 are test only.
 - Simulation: nothing is tuned; the test seeds start at 1001.
 
@@ -104,8 +104,14 @@ Before any own protocol, the benchmark's published Madgwick result (mean over al
 
 ## D17. Simulations use the measured IMU noise
 
-The robot and attitude simulations, and the filters run on them, take their gyro white noise, gyro bias random walk and accelerometer white noise from the measured results: the phone's Allan analysis first, then the BROAD rest phases, and the config values only when neither exists (`fuse.sim.measured_noise`). Every report says which source was used. So "tuned from measured sensor noise" holds for every IMU value in the project. Wheel, landmark and magnetometer noise stay set in the configs, because no such sensor is measured here.
+The robot and attitude simulations, and the filters run on them, take their gyro white noise, gyro bias random walk and accelerometer white noise from the measured results: the Allan analysis of the TUM VI static recording first, then the BROAD rest phases, and the config values only when neither exists (`fuse.sim.measured_noise`). Every report says which source was used. So "tuned from measured sensor noise" holds for every IMU value in the project. Wheel, landmark and magnetometer noise stay set in the configs, because no such sensor is measured here.
 
-A filter set to its simulator's own noise is consistent by construction, so the simulation results check the code and show what mis-set noise and unmodelled effects do; whether static noise values hold in real motion is tested on BROAD.
+A filter set to its simulator's own noise is consistent by construction, so the simulation results check the code and show what mis-set noise and unmodelled effects do; whether static noise values hold in real motion is tested on BROAD and on the TUM VI rooms, whose IMU is the one measured at rest.
 
 Rejected: hand-set simulation noise (it would make the title claim untrue for the robot), and fitting the simulation noise to the filter's results (circular).
+
+## D18. Download only the bytes needed
+
+The TUM VI static recording is 4.8 GB and each room sequence about 1.6 GB, almost all of it data this project does not use. The static file is a plain `.npy` (fixed header, then rows of 8 doubles), so the reader fetches the header and then one byte range of whole rows: 12 h after a 10 min warm-up, about 560 MB. In the room tars the IMU log and the truth sit in the last megabytes, so the reader fetches the last 16 MiB, lists the tar members in it (`fuse.data.tar_members`) and keeps three text files. The download is about 0.7 GB in place of about 14 GB.
+
+Twelve hours give Allan readings up to a few thousand seconds, enough for the rate random walk, and E01 compares them with TUM VI's own values from all 111 h. Rejected: the full file (time and space for no gain in the quick and full runs), and the ROS bags (28 GB, and they need ROS tools to read).

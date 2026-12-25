@@ -8,15 +8,16 @@ Code check only; quick numbers are never quoted. 30 of 32 tests passed. The two 
 
 ## Quick run 2 (bundle 2, commit 4f54e5d)
 
-Code check only. All 32 tests passed and every study ran (the two phone studies skip until the phone logs exist). The BROAD quick metrics are defined on every trial now. Only one tuned value sat at a grid end: the 9-axis EKF chose no extra accelerometer noise, which is the natural lower bound of that setting, so the edge flag now ignores a zero first value. Points for the full run: the UTIAS filter at its lowest-error setting gave a mean NEES well below 3 on the quick crop (conservative), and the 6-axis attitude NEES test needs its 20 runs before it can say anything.
+Code check only. All 32 tests passed and every study ran (the two studies on own phone recordings skipped without logs; they were later replaced by TUM VI data, D2). The BROAD quick metrics are defined on every trial now. Only one tuned value sat at a grid end: the 9-axis EKF chose no extra accelerometer noise, which is the natural lower bound of that setting, so the edge flag now ignores a zero first value. Points for the full run: the UTIAS filter at its lowest-error setting gave a mean NEES well below 3 on the quick crop (conservative), and the 6-axis attitude NEES test needs its 20 runs before it can say anything.
 
-## E01 Allan deviation of the phone IMU
+## E01 Allan deviation of a real IMU at rest (TUM VI)
 
-- Script: `experiments/e01_allan_phone.m`. Config: `config/phone.json`.
+- Script: `experiments/e01_allan_tumvi.m`. Config: `config/tumvi.json`.
 - Known-truth check first: simulated white noise plus rate random walk (three cases, 100 Hz, 2 h, seeds 1 to 5; quick mode 15 min, seeds 1 and 2); recovered against true values in `reports/allan/sim_recovery.csv`.
-- Data: one static log of at least 2 h after a 10 min warm-up (quick mode uses the first 10 min), each sensor on its own time stamps.
-- Metrics: white noise density, bias instability and rate random walk per axis of gyro and accelerometer; sample rate and time-step jitter.
-- Outputs: `reports/allan/sim_recovery.csv`, `phone_noise.csv`, `phone_adev.csv`, `figures/f01_allan_phone.png` (with the fitted white-noise and random-walk lines), `reports/design/design_table_measured.csv`.
+- Data: the TUM VI static recording of a BMI160, the first 12 h after a 10 min warm-up (quick mode 15 min), fetched by byte range (D18).
+- Implementation check: the median over axes against TUM VI's own Allan values from all 111 h.
+- Metrics: white noise density, bias instability and rate random walk per axis of gyro and accelerometer; sample rate, time-step jitter, temperature range.
+- Outputs: `reports/allan/sim_recovery.csv`, `tumvi_noise.csv`, `tumvi_adev.csv`, `tumvi_reference.csv`, `figures/f01_allan_tumvi.png` (with the fitted white-noise and random-walk lines and TUM VI's values), `reports/design/design_table_measured.csv`.
 - Results: not run yet.
 
 ## E02 Attitude filters on BROAD
@@ -30,12 +31,15 @@ Code check only. All 32 tests passed and every study ran (the two phone studies 
 - Outputs: `reports/attitude/broad_reproduction.csv`, `broad_noise.csv`, `broad_tuning.csv`, `broad_trials.csv`, `broad_summary.csv`, `broad_groups.csv`, `broad_paired.csv`, `figures/f03_broad_trial.png`, `f04_broad_rmse.png`.
 - Results: not run yet.
 
-## E03 Phone rotations between known poses
+## E03 Attitude filters on the TUM VI rooms (same IMU, handheld motion)
 
-- Script: `experiments/e03_phone_poses.m`. Config: `config/phone.json`.
-- Data: a box turned by 90 degrees against a corner, 10 s rest at each pose; a free-motion log that returns to its start.
-- Metrics: error of each measured turn against 90 degrees; closure angle of the free log.
-- Outputs: `reports/attitude/phone_poses.csv`, `figures/f05_phone_poses.png`.
+- Script: `experiments/e03_tumvi_rooms.m`. Config: `config/tumvi.json`.
+- Data: rooms 1 to 6, IMU and motion-capture truth from the last 16 MiB of each tar (D18); quick mode rooms 1 and 3, first 60 s.
+- Split: rooms 1 and 2 tune; rooms 3 to 6 are test only.
+- Same start for every method: the truth at the first sample, zero gyro bias (the sequences start in motion).
+- Methods (6 axes; no magnetometer in the data): gyro only; complementary and Madgwick with design settings from E01's measured noise and with tuned gains; EKF with the measured noise (design), with TUM VI's inflated noise (white x2, random walk x10) and with tuned extra accelerometer noise.
+- Metrics: inclination RMSE and maximum on samples with truth; EKF inclination NEES (expected 2) and the share of samples inside its 95 % band; mean, median and worst over the test rooms.
+- Outputs: `reports/attitude/tumvi_noise_used.csv`, `tumvi_tuning.csv`, `tumvi_rooms.csv`, `tumvi_summary.csv`, `figures/f05_tumvi_room.png`.
 - Results: not run yet.
 
 ## E04 Robot demo run

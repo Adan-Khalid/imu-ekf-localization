@@ -65,3 +65,11 @@ This is a candidate research question, not a claim of novelty. The Chen et al. p
 - Allan variance, all three attitude filters and both EKFs are written from scratch in base MATLAB. Nothing is copied from the repositories above.
 - Attitude results use the BROAD error definitions (heading and inclination error) so they can be read against the BROAD paper's case study.
 - The robot filter is tested first on simulated runs with known noise (NEES must sit inside its band), then with deliberately wrong noise and unmodelled errors, then on the UTIAS recordings (cited, never redistributed).
+
+## 2026-12-25: public data for the sensor itself
+
+The own phone recordings of the first plan were replaced by the TUM VI benchmark (`docs/DECISIONS.md`, D2). Facts checked on the dataset page and in the files:
+
+- One BMI160 IMU is used throughout: a 111 h static recording (published for noise and random walk parameters) and room sequences with motion-capture truth.
+- TUM VI's own configuration lists its Allan values from that recording and then inflates them for camera-IMU calibration: white noise times 2 and bias random walk times 10, "to account for unmodelled effects" (`dso/imu_config.yaml`). This is a practitioner's answer to the second half of the candidate question (how much inflation), given without a consistency test.
+- So the candidate question can be tested on the very sensor that was measured: E03 runs the attitude EKF on the rooms with the measured values and with TUM VI's inflated values, and reports the inclination NEES of both against its expected value.

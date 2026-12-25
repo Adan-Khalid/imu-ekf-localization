@@ -50,7 +50,7 @@ flowchart LR
 | Attitude filters | `src/+fuse/+att/` | gyro, accelerometer, magnetometer | orientation (and covariance for the EKF) |
 | Robot filters | `src/+fuse/+robot/` | wheel speed, gyro, landmark measurements | pose (and covariance for the EKF) |
 | Simulation | `src/+fuse/+sim/` | config files, seed | sensor data with exact truth |
-| Data readers | `src/+fuse/+data/` | BROAD `.mat`, phone logs, UTIAS text files | the same structures the filters take |
+| Data readers | `src/+fuse/+data/` | BROAD `.mat`, TUM VI `.npy` and tar files (byte ranges), UTIAS text files | the same structures the filters take |
 | Evaluation | `src/+fuse/+eval/` | estimates, covariances, truth | errors, NEES, chi-square bands |
 | Figures | `src/+fuse/+report/` | tables | 150 dpi PNGs in one style |
 

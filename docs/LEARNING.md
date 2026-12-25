@@ -6,7 +6,7 @@ One section per core module: the maths in short (full derivations in [01_theory.
 
 **Maths.** Integrate the rate samples to an angle `θ`, take second differences over clusters of `m` samples, `σ²(τ) = Σ(θ_(k+2m) − 2θ_(k+m) + θ_k)² / (2τ²L)`. White noise falls as `τ^(−1/2)`, rate random walk rises as `τ^(1/2)`, bias instability is the flat floor. Read N at τ = 1 s, K at τ = 3 s, B = σ_min / 0.664.
 
-**Design choice.** Overlapping estimator on a log-spaced grid of cluster sizes. Each noise term is read from every segment whose local slope is within 0.15 of the expected slope, and the median of those readings is kept; if no segment has that slope, the term is reported as missing (NaN) instead of a number read from the wrong part of the curve. Points with fewer than 9 independent clusters are left out of the reading, since their error is above about 25 %. The method is first run on simulated white noise plus rate random walk of known size, and the recovery error is written to `reports/allan/sim_recovery.csv`. Phone data is analysed on each sensor's own time stamps, because interpolating to a common grid would smooth the noise and lower the reading.
+**Design choice.** Overlapping estimator on a log-spaced grid of cluster sizes. Each noise term is read from every segment whose local slope is within 0.15 of the expected slope, and the median of those readings is kept; if no segment has that slope, the term is reported as missing (NaN) instead of a number read from the wrong part of the curve. Points with fewer than 9 independent clusters are left out of the reading, since their error is above about 25 %. The method is first run on simulated white noise plus rate random walk of known size, and the recovery error is written to `reports/allan/sim_recovery.csv`. Data is analysed on its own time stamps, never interpolated to a new grid, because interpolation would smooth the noise and lower the reading.
 
 **Set aside.**
 - Non-overlapping clusters: simpler but wastes data, so the error at long τ is larger.
@@ -103,3 +103,20 @@ The update order follows the report: the error of the new sample is evaluated at
 1. *What does a mean NEES of 3n tell you?* The real errors are about √3 times larger than the filter believes, so it is overconfident and will reject good measurements or trust bad ones.
 2. *Why not use one chi-square band for the mean over all steps and runs?* Errors at nearby time steps are correlated, so that band treats thousands of dependent values as independent and is far too narrow: a correct filter fails it most of the time. Run means are independent, so the t-interval on them is valid.
 3. *Why use `gammaincinv`?* A chi-square variable with `k` degrees of freedom is a gamma variable with shape `k/2` and scale 2, and `gammaincinv` is in base MATLAB, so no toolbox is needed.
+
+## 7. Reading only the bytes needed (`src/+fuse/+data/`)
+
+**Format.** A `.npy` file is a 6-byte magic string, a version, a header length and a short text header (`descr`, `fortran_order`, `shape`), then the raw array. For `'<f8'`, C order and shape `N x 8`, row `i` starts at byte `offset + 64 (i - 1)`, so the first `n` rows are the byte range `offset` to `offset + 64n - 1`. A tar file is a sequence of 512-byte headers (name, size in octal, the magic `ustar` at byte 258), each followed by its data padded to whole 512-byte blocks.
+
+**Design choice.** `fuse.util.download` passes a byte range to curl (`-r A-B`, or `-r -N` for the last N bytes) and checks the size it got. The static reader fetches the header, checks the layout, then one range of whole rows, and reads it in blocks of a million rows to limit memory. The room reader fetches the last 16 MiB of a tar; tar files are a whole number of blocks, so that cut falls on a block boundary and `fuse.data.tar_members` can step block by block until it meets a header. In TUM VI's `dso/imu.txt` one sample per camera frame is interpolated; those time stamps are listed in `dso/cam0/times.txt` and are removed, so the filters see only real samples. The truth is interpolated to the IMU times and left empty across its gaps.
+
+**Set aside.**
+- Downloading whole files: about 14 GB for data the studies never read.
+- The ROS bags: larger again, and they need ROS tools.
+- Interpolating the IMU to the truth times: it would smooth the noise the filters are set from.
+
+### Questions and short answers
+
+1. *Why can the reader not check the md5 of the static file?* The published md5 covers all 4.8 GB; a part has no published checksum. The reader checks the header, the row size and increasing time stamps instead, and the report records the byte range.
+2. *What goes wrong if the extra camera-time samples stay in?* The time step is no longer constant (some steps are under 1 ms), so a filter that uses a fixed `dt` integrates the gyro over the wrong time, and the Allan reading of that stream would be wrong too.
+3. *Why is a 16 MiB cut of the tar safe?* The archive length is a multiple of 512 bytes, so a cut a multiple of 512 bytes from the end starts on a block boundary; any partial member at the start is skipped until the first header.
