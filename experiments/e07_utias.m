@@ -1,0 +1,137 @@
+function summary = e07_utias(mode, outRoot, dataRoot)
+%E07_UTIAS Robot EKF on the UTIAS multi-robot recordings (real check).
+%   SUMMARY = e07_utias(MODE, OUTROOT, DATAROOT) downloads the datasets of
+%   config/utias.json into DATAROOT/utias (never into the repository),
+%   tunes two scale factors (process noise, measurement noise) on the tuning
+%   datasets by the lowest mean position RMSE, and scores each robot of the
+%   test datasets once: EKF position RMSE, heading RMSE and mean NEES over
+%   the three pose states, against odometry-only dead reckoning. The
+%   dataset has velocity commands instead of wheel odometry and no gyro, so
+%   the yaw rate comes from the commands and the bias state is not used.
+%   Writes OUTROOT/robot/utias_tuning.csv and utias_test.csv; a note if the
+%   download fails.
+cfg = fuse.util.read_config('utias');
+outDir = fullfile(outRoot, 'robot');
+folder = fullfile(dataRoot, 'utias');
+sets = unique([cfg.tuningDatasets(:); cfg.testDatasets(:)])';
+robots = cfg.robots(:)';
+if strcmp(mode, 'quick')
+    sets = sets(1);
+    robots = robots(1);
+end
+dirs = containers.Map('KeyType', 'double', 'ValueType', 'char');
+try
+    for ds = sets
+        dirs(ds) = fetch(cfg, ds, folder);
+    end
+catch err
+    fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), ...
+                        fullfile(outDir, 'utias_skipped.csv'));
+    summary = [];
+    return
+end
+tuneSets = intersect(cfg.tuningDatasets(:)', sets);
+testSets = intersect(cfg.testDatasets(:)', sets);
+if strcmp(mode, 'quick')
+    testSets = tuneSets;
+end
+runs = load_runs(cfg, dirs, tuneSets, robots, mode);
+gr = cfg.grids;
+rows = zeros(0, 3);
+for a = gr.processScale(:)'
+    for b = gr.measScale(:)'
+        e = zeros(numel(runs), 1);
+        for i = 1:numel(runs)
+            est = fuse.robot.run_ekf(runs{i}, make_flt(cfg, a, b, runs{i}));
+            e(i) = sqrt(mean(sum((est.x(:, 1:2) - runs{i}.truth(:, 1:2)).^2, 2)));
+        end
+        rows(end + 1, :) = [a, b, mean(e)]; %#ok<AGROW>
+    end
+end
+tuning = array2table(rows, 'VariableNames', {'process_scale', 'meas_scale', 'mean_pos_rmse_m'});
+fuse.util.write_csv(tuning, fullfile(outDir, 'utias_tuning.csv'));
+[~, best] = min(rows(:, 3));
+
+test = load_runs(cfg, dirs, testSets, robots, mode);
+out = {};
+for i = 1:numel(test)
+    r = test{i};
+    est = fuse.robot.run_ekf(r, make_flt(cfg, rows(best, 1), rows(best, 2), r));
+    err = r.truth(:, 1:3) - est.x(:, 1:3);
+    err(:, 3) = fuse.util.wrap(err(:, 3));
+    e2 = fuse.eval.nees(err, est.P(1:3, 1:3, :));
+    odo = fuse.robot.dead_reckon(r, 'wheels');
+    used = mean(est.nis(isfinite(est.nis)) <= cfg.gate);
+    out(end + 1, :) = {r.dataset, r.robot, numel(r.t) * r.dt, ...
+                       sqrt(mean(sum(err(:, 1:2).^2, 2))), sqrt(mean(err(:, 3).^2)) * 180 / pi, ...
+                       mean(e2), sqrt(mean(sum((odo(:, 1:2) - r.truth(:, 1:2)).^2, 2))), ...
+                       size(r.meas, 1), used, rows(best, 1), rows(best, 2)}; %#ok<AGROW>
+end
+summary = cell2table(out, 'VariableNames', {'dataset', 'robot', 'duration_s', 'ekf_pos_rmse_m', ...
+    'ekf_head_rmse_deg', 'mean_nees_3', 'odometry_pos_rmse_m', 'landmark_measurements', ...
+    'share_measurements_used', 'process_scale', 'meas_scale'});
+fuse.util.write_csv(summary, fullfile(outDir, 'utias_test.csv'));
+end
+
+function target = fetch(cfg, ds, folder)
+%FETCH Download and unpack one dataset into its own folder if needed, and
+%   return the folder that holds its Barcodes.dat.
+own = fullfile(folder, sprintf('dataset%d', ds));
+found = dir(fullfile(own, '**', 'Barcodes.dat'));
+if isempty(found)
+    if ~isfolder(own)
+        mkdir(own);
+    end
+    zipFile = fullfile(folder, sprintf('dataset%d.zip', ds));
+    if ~isfile(zipFile)
+        fuse.util.download(sprintf(cfg.urlTemplate, ds), zipFile);
+    end
+    unzip(zipFile, own);
+    found = dir(fullfile(own, '**', 'Barcodes.dat'));
+    if isempty(found)
+        error('e07:layout', 'No Barcodes.dat in %s.', zipFile);
+    end
+end
+target = found(1).folder;
+end
+
+function runs = load_runs(cfg, dirs, sets, robots, mode)
+%LOAD_RUNS Runs of the given datasets and robots (cropped in quick mode).
+runs = {};
+for ds = sets
+    for rb = robots
+        r = fuse.data.read_utias(dirs(ds), rb, cfg.fs);
+        if strcmp(mode, 'quick')
+            n = min(numel(r.t), round(cfg.quickSeconds * cfg.fs));
+            r = crop(r, n);
+        end
+        r.dataset = ds;
+        r.robot = rb;
+        runs{end + 1} = r; %#ok<AGROW>
+    end
+end
+end
+
+function r = crop(r, n)
+%CROP Keep the first N samples of a run.
+r.t = r.t(1:n);
+r.truth = r.truth(1:n, :);
+r.wheelSpeed = r.wheelSpeed(1:n);
+r.wheelRate = r.wheelRate(1:n);
+r.gyro = r.gyro(1:n);
+r.meas = r.meas(r.meas(:, 1) <= n, :);
+end
+
+function flt = make_flt(cfg, procScale, measScale, run)
+%MAKE_FLT Filter settings scaled from the base values of the config.
+b = cfg.base;
+flt.sigmaV = sqrt(procScale) * b.sigmaV;
+flt.Ng = sqrt(procScale) * b.yawNoiseDensity;
+flt.Kg = 0;
+flt.sigmaR = sqrt(measScale) * b.sigmaR;
+flt.sigmaPhi = sqrt(measScale) * b.sigmaPhiDeg * pi / 180;
+flt.useGyro = false;
+flt.gate = cfg.gate;
+flt.P0 = diag([b.sigmaPos0^2, b.sigmaPos0^2, (b.sigmaTheta0Deg * pi / 180)^2, 0]);
+flt.x0 = run.truth(1, :)';
+end
