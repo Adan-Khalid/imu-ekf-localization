@@ -18,7 +18,8 @@ function summary = e03_tumvi_rooms(mode, outRoot, dataRoot)
 %   Errors (inclination, BROAD definition) and the EKF's inclination NEES
 %   (2 degrees of freedom) use only samples with truth. Outputs in
 %   OUTROOT/attitude: tumvi_noise_used.csv, tumvi_tuning.csv,
-%   tumvi_rooms.csv, tumvi_summary.csv; figure f05_tumvi_room.png.
+%   tumvi_rooms.csv, tumvi_summary.csv; figure f05_tumvi_room.png; the 3-D
+%   animation media/tumvi_attitude.gif with a still (tumvi_attitude.png).
 cfg = fuse.util.read_config('tumvi');
 rm = cfg.rooms;
 use = rm.sequences(:)';
@@ -85,6 +86,12 @@ fuse.util.write_csv(T, fullfile(outDir, 'tumvi_rooms.csv'));
 summary = summarise(T);
 fuse.util.write_csv(summary, fullfile(outDir, 'tumvi_summary.csv'));
 plot_room(outRoot, rooms, use, rm, jobs, cfg, band);
+try
+    make_gif(outRoot, rooms, use, rm, jobs, cfg);
+catch err
+    fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), ...
+                        fullfile(outRoot, 'media', 'tumvi_gif_skipped.csv'));
+end
 end
 
 function d = crop(d, seconds)
@@ -227,4 +234,153 @@ xlabel('time (s)');
 ylabel('inclination NEES');
 legend('Location', 'northwest');
 fuse.report.save_figure(f, fullfile(outRoot, 'figures', 'f05_tumvi_room.png'));
+end
+
+function make_gif(outRoot, rooms, use, rm, jobs, cfg)
+%MAKE_GIF The IMU body in 3-D on the first test room: the EKF with the noise
+%   measured at rest and the EKF with the tuned extra accelerometer noise,
+%   each drawn over the motion-capture orientation (grey outline), with
+%   both inclination errors below. It shows the 20 s with the most rotation
+%   (truth present), 10 frames per second of recording, played in real time.
+test = setdiff(use, rm.tuning);
+if isempty(test)
+    test = use;
+end
+d = rooms{test(1)};
+sets = {'design', 'EKF, noise measured at rest'; 'tuned', 'EKF, tuned accelerometer noise'};
+q = cell(1, 2);
+inc = cell(1, 2);
+for s = 1:2
+    j = find(strcmp(jobs(:, 1), 'ekf') & strcmp(jobs(:, 2), sets{s, 1}), 1);
+    q{s} = run_method(d, 'ekf', jobs{j, 3}, jobs{j, 4}, cfg);
+    [~, e] = fuse.eval.attitude_errors(q{s}, d.q);
+    inc{s} = e * 180 / pi;
+end
+nWin = min(numel(d.t), round(min(20, d.t(end) - d.t(1)) * d.fs));
+rate = movmean(vecnorm(d.gyr, 2, 2), [0, nWin - 1], 'Endpoints', 'discard');
+share = movmean(double(d.valid), [0, nWin - 1], 'Endpoints', 'discard');
+[~, i0] = max(rate .* (share > 0.95));
+idx = i0:round(d.fs / 10):(i0 + nWin - 1);
+[f, h] = gif_scene(d, idx, inc, sets, test(1));
+frames = cell(numel(idx), 1);
+tmp = [tempname, '.png'];
+for m = 1:numel(idx)
+    k = idx(m);
+    for s = 1:2
+        set(h.est(s), 'Vertices', h.body * fuse.quat.to_rotm(q{s}(k, :))');
+        if all(isfinite(d.q(k, :)))
+            set(h.truth(s), 'Visible', 'on', ...
+                'Vertices', h.body * fuse.quat.to_rotm(d.q(k, :))');
+            h.err(s).String = sprintf('inclination error %.1f deg', inc{s}(k));
+        else
+            set(h.truth(s), 'Visible', 'off');
+            h.err(s).String = 'no motion-capture sample';
+        end
+    end
+    h.cursor.Value = d.t(k) - d.t(i0);
+    drawnow;
+    exportgraphics(f, tmp, 'Resolution', 96);
+    frames{m} = imread(tmp);
+end
+close(f);
+delete(tmp);
+write_gif(outRoot, frames);
+end
+
+function [f, h] = gif_scene(d, idx, inc, sets, room)
+%GIF_SCENE Figure with two 3-D views and the error strip; H holds the
+%   handles that change per frame and the body vertices (8-by-3, m).
+blues = [0.45, 0.66, 0.92; 0.00, 0.30, 0.68];
+f = figure('Visible', 'off', 'Position', [100, 100, 900, 560], 'Color', 'w');
+annotation(f, 'rectangle', [0, 0, 1, 1], 'Color', [0.92, 0.92, 0.92]);
+annotation(f, 'textbox', [0, 0.92, 1, 0.07], 'EdgeColor', 'none', 'FontSize', 13, ...
+           'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'String', ...
+           sprintf(['TUM VI room %d (handheld, test): IMU orientation against ', ...
+                    'motion capture'], room));
+[V, F] = box_mesh([0.08, 0.05, 0.015]);
+h.body = V;
+[gx, gy] = meshgrid(-0.1:0.025:0.1);
+for s = 1:2
+    ax = axes(f, 'Position', [0.02 + 0.49 * (s - 1), 0.34, 0.47, 0.56]);
+    hold(ax, 'on');
+    mesh(ax, gx, gy, -0.1 * ones(size(gx)), 'EdgeColor', [0.82, 0.82, 0.82], ...
+         'FaceColor', 'none');
+    h.truth(s) = patch(ax, 'Vertices', V, 'Faces', F, 'FaceColor', [0.5, 0.5, 0.5], ...
+                       'FaceAlpha', 0.10, 'EdgeColor', [0.15, 0.15, 0.15], 'LineWidth', 1.2);
+    h.est(s) = patch(ax, 'Vertices', V, 'Faces', F, ...
+                     'FaceVertexCData', face_colours(blues(s, :)), 'FaceColor', 'flat', ...
+                     'EdgeColor', [0.05, 0.10, 0.20], 'FaceLighting', 'gouraud', ...
+                     'AmbientStrength', 0.5);
+    light(ax, 'Position', [0.5, -0.8, 1.2]);
+    axis(ax, 'equal');
+    axis(ax, [-0.1, 0.1, -0.1, 0.1, -0.1, 0.1]);
+    view(ax, 35, 22);
+    axis(ax, 'off');
+    title(ax, sets{s, 2}, 'FontSize', 12, 'Color', blues(s, :) * 0.8);
+    h.err(s) = text(ax, 0, 0, -0.14, '', 'HorizontalAlignment', 'center', 'FontSize', 11);
+end
+ax = axes(f, 'Position', [0.08, 0.08, 0.88, 0.2]);
+hold(ax, 'on');
+t = d.t(idx(1):idx(end)) - d.t(idx(1));
+styles = {'--', '-'};
+for s = 1:2
+    plot(ax, t, inc{s}(idx(1):idx(end)), styles{s}, 'Color', blues(s, :), 'LineWidth', 1.6, ...
+         'DisplayName', sets{s, 2});
+end
+h.cursor = xline(ax, 0, 'Color', [0.2, 0.2, 0.2], 'HandleVisibility', 'off');
+xlim(ax, [0, t(end)]);
+xlabel(ax, 'time in this clip (s)');
+ylabel(ax, 'incl. error (deg)');
+legend(ax, 'Location', 'northeast');
+fuse.report.style(f);
+end
+
+function [V, F] = box_mesh(half)
+%BOX_MESH Vertices (8-by-3) and quad faces (6-by-4) of a box with half
+%   sizes HALF along the sensor x, y and z axes; face 1 is the +x face and
+%   face 4 the +z face.
+s = [1, -1, -1; 1, 1, -1; 1, 1, 1; 1, -1, 1; -1, -1, -1; -1, 1, -1; -1, 1, 1; -1, -1, 1];
+V = s .* half;
+F = [1, 2, 3, 4; 5, 8, 7, 6; 1, 5, 6, 2; 4, 3, 7, 8; 1, 4, 8, 5; 2, 6, 7, 3];
+end
+
+function C = face_colours(base)
+%FACE_COLOURS Face colours: the +x face (the front) in orange, the top
+%   (+z) lighter, the rest in BASE, so heading and tilt can be read.
+C = repmat(base, 6, 1);
+C(1, :) = [0.95, 0.55, 0.10];
+C(4, :) = 1 - 0.6 * (1 - base);
+end
+
+function write_gif(outRoot, frames)
+%WRITE_GIF Frames (RGB, same scene) to media/tumvi_attitude.gif at 10 frames
+%   per second with one 128-colour palette; every second frame at half the
+%   rate if the file would pass 8 MB. Also saves the middle frame as a PNG.
+folder = fullfile(outRoot, 'media');
+if ~isfolder(folder)
+    mkdir(folder);
+end
+sz = size(frames{1});
+for m = 1:numel(frames)
+    frames{m} = fuse.report.fit_image(frames{m}, sz(1), sz(2));
+end
+mid = frames{round(numel(frames) / 2)};
+imwrite(mid, fullfile(folder, 'tumvi_attitude.png'));
+file = fullfile(folder, 'tumvi_attitude.gif');
+[~, map] = rgb2ind(mid, 128, 'nodither');
+for every = [1, 2]
+    pick = 1:every:numel(frames);
+    for m = 1:numel(pick)
+        X = rgb2ind(frames{pick(m)}, map, 'nodither');
+        if m == 1
+            imwrite(X, map, file, 'gif', 'LoopCount', Inf, 'DelayTime', 0.1 * every);
+        else
+            imwrite(X, map, file, 'gif', 'WriteMode', 'append', 'DelayTime', 0.1 * every);
+        end
+    end
+    info = dir(file);
+    if info.bytes < 8e6
+        break
+    end
+end
 end

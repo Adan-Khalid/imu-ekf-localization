@@ -18,5 +18,6 @@
     "processScale": [0.25, 1, 4, 16, 64, 256],
     "measScale": [0.25, 1, 4, 16, 64]
   },
-  "quickSeconds": 120
+  "quickSeconds": 120,
+  "plotSeconds": 180
 }

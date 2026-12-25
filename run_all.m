@@ -74,6 +74,8 @@ steps = {
     'attitude_nees', [{expFile('e06_attitude_nees.m'), fullfile(att, 'broad_trials.csv')}, ...
                       measured], @() e06_attitude_nees(mode, outRoot)
     'utias', {expFile('e07_utias.m')}, @() e07_utias(mode, outRoot, dataRoot)
+    'media', {expFile('e08_media.m'), fullfile(outRoot, 'robot', 'utias_test.csv'), ...
+              fullfile(outRoot, 'media', 'utias_art.png')}, @() e08_media(outRoot)
     };
 common = fullfile(root, {'src', 'config', 'design'});
 n = size(steps, 1);

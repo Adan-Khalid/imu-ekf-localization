@@ -9,7 +9,9 @@ function summary = e07_utias(mode, outRoot, dataRoot)
 %   dataset has velocity commands instead of wheel odometry and no gyro, so
 %   the yaw rate comes from the commands and the bias state is not used.
 %   Writes OUTROOT/robot/utias_tuning.csv and utias_test.csv; a note if the
-%   download fails.
+%   download fails. Figures: f10_utias_path.png (first test robot, odometry
+%   alone and the EKF with 95 % ellipses against motion capture) and
+%   media/utias_art.png, the same path without titles for the preview.
 cfg = fuse.util.read_config('utias');
 outDir = fullfile(outRoot, 'robot');
 folder = fullfile(dataRoot, 'utias');
@@ -80,6 +82,85 @@ summary = cell2table(out, 'VariableNames', {'dataset', 'robot', 'duration_s', 'e
     'ekf_head_rmse_deg', 'mean_nees_3', 'odometry_pos_rmse_m', 'landmark_measurements', ...
     'share_measurements_used', 'process_scale', 'meas_scale'});
 fuse.util.write_csv(summary, fullfile(outDir, 'utias_test.csv'));
+try
+    plot_utias(outRoot, cfg, test{1}, rows(best, 1:2));
+catch err
+    fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), ...
+                        fullfile(outRoot, 'figures', 'f10_utias_path_skipped.csv'));
+end
+end
+
+function plot_utias(outRoot, cfg, r, scales)
+%PLOT_UTIAS One real robot over the first plotSeconds of its recording:
+%   odometry alone and the EKF with 95 % ellipses every 5 s, against the
+%   motion-capture path and the surveyed landmarks.
+c = fuse.report.style([]);
+est = fuse.robot.run_ekf(r, make_flt(cfg, scales(1), scales(2), r));
+odo = fuse.robot.dead_reckon(r, 'wheels');
+n = min(numel(r.t), round(cfg.plotSeconds / r.dt));
+lim = view_limits(r, n);
+f = figure('Visible', 'off', 'Position', [100, 100, 1200, 600]);
+titles = {'Odometry only (velocity commands)', 'EKF: commands and landmark sightings'};
+for p = 1:2
+    subplot(1, 2, p);
+    draw_path(r, n, est, odo, p == 2, c, 1);
+    axis equal;
+    axis(lim);
+    xlabel('x (m)');
+    ylabel('y (m)');
+    title(titles{p});
+    legend('Location', 'southoutside', 'Orientation', 'horizontal', 'NumColumns', 2);
+end
+sgtitle(sprintf('UTIAS dataset %d, robot %d, first %d s: estimate against motion capture', ...
+                r.dataset, r.robot, round(n * r.dt)));
+fuse.report.save_figure(f, fullfile(outRoot, 'figures', 'f10_utias_path.png'));
+
+f = figure('Visible', 'off', 'Position', [100, 100, 760, 640]);
+axes('Position', [0.03, 0.03, 0.94, 0.94]);
+draw_path(r, n, est, odo, true, c, 1.6);
+axis equal;
+axis(lim);
+set(gca, 'XTickLabel', [], 'YTickLabel', []);
+legend('Location', 'northwest', 'FontSize', 13);
+fuse.report.save_figure(f, fullfile(outRoot, 'media', 'utias_art.png'));
+end
+
+function draw_path(r, n, est, odo, withEkf, c, w)
+%DRAW_PATH Landmarks, the true path, odometry and (WITHEKF) the EKF path
+%   with its 95 % ellipses, for the first N samples; W scales line widths.
+hold on;
+plot(r.landmarks(:, 1), r.landmarks(:, 2), 'k^', 'MarkerFaceColor', [0.35, 0.35, 0.35], ...
+     'MarkerSize', 6 + 2 * w, 'DisplayName', 'landmarks (surveyed)');
+plot(r.truth(1:n, 1), r.truth(1:n, 2), 'Color', c.truth, 'LineWidth', 1.2 * w, ...
+     'DisplayName', 'motion-capture path');
+plot(odo(1:n, 1), odo(1:n, 2), '--', 'Color', c.odometry, 'LineWidth', 1.2 * w, ...
+     'DisplayName', 'odometry alone');
+if withEkf
+    step = round(5 / r.dt);
+    first = true;
+    for k = step:step:n
+        xy = fuse.report.ellipse(est.x(k, 1:2), est.P(1:2, 1:2, k), 0.95);
+        h = fill(xy(:, 1), xy(:, 2), c.band, 'EdgeColor', c.ekf, 'FaceAlpha', 0.45, ...
+                 'LineWidth', 0.6, 'DisplayName', '95 % ellipse (EKF)');
+        if ~first
+            h.HandleVisibility = 'off';
+        end
+        first = false;
+    end
+    plot(est.x(1:n, 1), est.x(1:n, 2), 'Color', c.ekf, 'LineWidth', 1.5 * w, ...
+         'DisplayName', 'EKF estimate');
+end
+plot(r.truth(1, 1), r.truth(1, 2), 'ko', 'MarkerFaceColor', 'w', 'MarkerSize', 5 + 2 * w, ...
+     'DisplayName', 'start');
+end
+
+function lim = view_limits(r, n)
+%VIEW_LIMITS Axis limits around the true path and the landmarks (odometry
+%   that leaves the arena is cut off, not followed).
+pts = [r.truth(1:n, 1:2); r.landmarks(all(isfinite(r.landmarks), 2), :)];
+lo = min(pts, [], 1) - 0.4;
+hi = max(pts, [], 1) + 0.4;
+lim = [lo(1), hi(1), lo(2), hi(2)];
 end
 
 function target = fetch(cfg, ds, folder)
