@@ -265,7 +265,9 @@ for s = 1:size(specs, 1)
         [~, b] = min(err);
         tuned.(sprintf('%s%d', specs{s, 1}, 6 + 3 * useMag)) = specs{s, 2}(b);
         chosen = [chosen; (1:numel(err))' == b]; %#ok<AGROW>
-        edge = [edge; repmat(b == 1 || b == numel(err), numel(err), 1)]; %#ok<AGROW>
+        % Zero (no extra noise) is a natural lower bound, not a grid limit.
+        atEdge = b == numel(err) || (b == 1 && specs{s, 2}(1) > 0);
+        edge = [edge; repmat(atEdge, numel(err), 1)]; %#ok<AGROW>
     end
 end
 T = cell2table(rows, 'VariableNames', {'method', 'axes', 'value', 'mean_rmse_deg'});

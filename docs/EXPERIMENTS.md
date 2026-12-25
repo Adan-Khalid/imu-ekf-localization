@@ -6,6 +6,10 @@ Each study is a function in `experiments/` that `run_all.m` calls with the mode 
 
 Code check only; quick numbers are never quoted. 30 of 32 tests passed. The two failures were Madgwick tests whose tolerance ignored the report's update order (see `docs/01_theory.md`, Madgwick filter); the tests now bound that lag, and a `'predict_first'` ablation was added. The 40 s BROAD crops held no motion on two trials, so the quick crop is now 120 s. Tuned values at the edge of their grid led to wider grids (complementary up to 100 s, EKF extra accelerometer noise up to 10 m/s^2, UTIAS process scale up to 256 and measurement scale up to 64) and an edge flag in the tuning tables.
 
+## Quick run 2 (bundle 2, commit 4f54e5d)
+
+Code check only. All 32 tests passed and every study ran (the two phone studies skip until the phone logs exist). The BROAD quick metrics are defined on every trial now. Only one tuned value sat at a grid end: the 9-axis EKF chose no extra accelerometer noise, which is the natural lower bound of that setting, so the edge flag now ignores a zero first value. Points for the full run: the UTIAS filter at its lowest-error setting gave a mean NEES well below 3 on the quick crop (conservative), and the 6-axis attitude NEES test needs its 20 runs before it can say anything.
+
 ## E01 Allan deviation of the phone IMU
 
 - Script: `experiments/e01_allan_phone.m`. Config: `config/phone.json`.
