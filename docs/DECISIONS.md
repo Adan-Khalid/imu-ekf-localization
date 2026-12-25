@@ -34,6 +34,8 @@ Tilt from the accelerometer blended with gyro integration through a first-order 
 
 Written from the equations of the 2010 report (gravity and field errors, their Jacobians, normalised gradient step). Design gain `β = √(3/4) σ_g`, the relation in the report's example code, with `σ_g` the per-sample gyro white noise.
 
+The report evaluates the error of each new sample at the previous estimate, which makes the filter lead the truth by about `|ω| Δt` in fast rotation. The report's order is kept for every Madgwick result; an ablation with the gyro step applied first (`'predict_first'`) shows how much of the error that order causes.
+
 The BROAD benchmark's published Madgwick results come from the later open-source C code, whose magnetic reference is half the size the report's equations give (BROAD issue 1 reports the same factor). `fuse.att.madgwick` has an `'original_code'` option used only to reproduce those published numbers; every other result uses the report's equations.
 
 ## D6. Robot EKF state and inputs

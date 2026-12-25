@@ -71,6 +71,8 @@ q_dot = 1/2 q ⊗ [0, ω] − β ∇f / ‖∇f‖,   ∇f = J' f
 
 `β` is a quaternion rate (1/s); the angle it corrects per second is about `2β`. The report's example code sets `β = √(3/4) ω_β`, with `ω_β` the gyro measurement error in rad/s on each axis (its example uses 5 deg/s). Here `ω_β` is the per-sample gyro white noise `N_g √fs` from the Allan curve. This design value is small for a consumer IMU, so it trusts the gyro almost fully; the BROAD tuning trials show how far the best `β` is from it, and the gap is a result, not a fault of either value.
 
+**Update order.** In the report, the error of sample `k` is evaluated at the estimate of step `k − 1`, before the gyro step of sample `k` is applied. That estimate is one sample old, so in fast rotation the filter leads the truth by up to `|ω| Δt` even with perfect sensors: about 0.6 degrees at 1 rad/s and 100 Hz, about 0.2 degrees at BROAD's 286 Hz. `tests/TestAtt.m` checks this bound on noise-free motion. `fuse.att.madgwick(..., 'predict_first')` applies the gyro step first and evaluates the error at that prediction, which removes the lag; it is reported on BROAD as an ablation, and every other Madgwick result keeps the report's order.
+
 The open-source C code of the filter, used for the BROAD benchmark's published numbers, builds a reference field half as large as these equations (`_2bx = √(h_x² + h_y²)` multiplies `(0.5 − q_y² − q_z²)`). `fuse.att.madgwick(..., 'original_code')` reproduces it for that comparison only.
 
 Code: `src/+fuse/+att/madgwick*.m`. The Jacobians are checked against finite differences in `tests/TestAtt.m`.

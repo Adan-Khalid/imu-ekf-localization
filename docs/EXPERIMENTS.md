@@ -2,6 +2,10 @@
 
 Each study is a function in `experiments/` that `run_all.m` calls with the mode (`quick` or `full`) and the output folder. Results of a full run go to `reports/`; quick runs go to `reports/quick/` and are never quoted. Every entry below lists its config, seeds and metrics, then its results once a full run has produced them.
 
+## Quick run 1 (bundle 1, commit 031dbef)
+
+Code check only; quick numbers are never quoted. 30 of 32 tests passed. The two failures were Madgwick tests whose tolerance ignored the report's update order (see `docs/01_theory.md`, Madgwick filter); the tests now bound that lag, and a `'predict_first'` ablation was added. The 40 s BROAD crops held no motion on two trials, so the quick crop is now 120 s. Tuned values at the edge of their grid led to wider grids (complementary up to 100 s, EKF extra accelerometer noise up to 10 m/s^2, UTIAS process scale up to 256 and measurement scale up to 64) and an edge flag in the tuning tables.
+
 ## E01 Allan deviation of the phone IMU
 
 - Script: `experiments/e01_allan_phone.m`. Config: `config/phone.json`.
@@ -17,7 +21,7 @@ Each study is a function in `experiments/` that `run_all.m` calls with the mode 
 - Implementation check first: the benchmark's published Madgwick result (all 39 trials, `β = 0.12`, its own start and C code) reproduced, and the same run with the report's field reference.
 - Split: tuning trials 01, 04, 06, 08, 10, 13, 15, 17; every other trial is test only (checked in the code).
 - Same start for every method: orientation and gyro bias from the rest at the start of each trial.
-- Methods: gyro only; complementary, Madgwick and attitude EKF with design settings (from the noise of the longest rest phases of the tuning trials) and with settings tuned on the tuning trials; each with 6 axes (no magnetometer) and 9 axes. EKF ablations: no bias state; accelerometer gate.
+- Methods: gyro only; complementary, Madgwick and attitude EKF with design settings (from the noise of the longest rest phases of the tuning trials) and with settings tuned on the tuning trials; each with 6 axes (no magnetometer) and 9 axes. EKF ablations: no bias state; accelerometer gate. Madgwick ablation: gyro step before the correction (`'predict_first'`), at the tuned gain.
 - Metrics: heading, inclination and total RMSE during movement; mean, median and interquartile range over test trials, per group and subgroup; paired per-trial differences with bootstrap 95 % intervals (2000 resamples, seed 7); EKF NEES in motion and at rest (inclination, and full for 9 axes).
 - Outputs: `reports/attitude/broad_reproduction.csv`, `broad_noise.csv`, `broad_tuning.csv`, `broad_trials.csv`, `broad_summary.csv`, `broad_groups.csv`, `broad_paired.csv`, `figures/f03_broad_trial.png`, `f04_broad_rmse.png`.
 - Results: not run yet.
@@ -59,7 +63,7 @@ Each study is a function in `experiments/` that `run_all.m` calls with the mode 
 ## E07 Robot EKF on the UTIAS recordings
 
 - Script: `experiments/e07_utias.m`. Config: `config/utias.json`.
-- Split: tuning on dataset 1, test on datasets 2 and 3, robots 1 to 5. The files are downloaded inside the run and never copied into this repository.
+- Split: tuning on dataset 1, test on datasets 2 and 3, robots 1 to 5. The tuning table also gives the mean NEES of every setting and flags a choice at the edge of the grid. The files are downloaded inside the run and never copied into this repository.
 - Note: this dataset has velocity commands instead of measured wheel odometry and no gyro, so the yaw rate comes from the commands and the bias state is not used.
 - Metrics: EKF position and heading RMSE, mean NEES over the three pose states, odometry-only position RMSE, share of landmark measurements that pass the gate.
 - Outputs: `reports/robot/utias_tuning.csv`, `utias_test.csv`.

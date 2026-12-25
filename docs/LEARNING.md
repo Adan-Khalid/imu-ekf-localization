@@ -41,6 +41,8 @@ One section per core module: the maths in short (full derivations in [01_theory.
 
 **Design choice.** The gravity and field Jacobians are written out and checked against finite differences in `tests/TestAtt.m`. The reference field is rebuilt every sample from the measured field rotated into the earth frame, so only its horizontal direction matters. The paper's north-west-up frame is used inside, and input and output are rotated by 90 degrees about up to stay in east-north-up.
 
+The update order follows the report: the error of the new sample is evaluated at the previous estimate. The first quick run showed what that costs: on noise-free simulated rotation the filter leads the truth by about `|ω| Δt` (0.6 degrees at 1 rad/s and 100 Hz), while every other filter stays exact. A `'predict_first'` option (gyro step, then correction) removes it and is reported as an ablation, so the comparison uses the published filter and still shows how much of its error comes from the order.
+
 **Set aside.**
 - A Gauss-Newton step: faster convergence, but needs a matrix inverse per sample and loses the filter's simplicity.
 - A fixed reference field: wrong wherever the local dip angle differs.
@@ -50,6 +52,7 @@ One section per core module: the maths in short (full derivations in [01_theory.
 1. *Why normalise the gradient?* So that β alone sets the correction rate, independent of how large the error is. β is a quaternion rate (1/s); the angle corrected per second is about 2β, because a rotation by angle `α` changes the quaternion by about `α/2`.
 2. *What does β trade?* Large β follows the accelerometer and rejects gyro drift faster but lets in motion noise; small β trusts the gyro.
 3. *Can the magnetometer tilt the estimate?* Only a little. Rebuilding the reference from the measured field removes the dip mismatch, but when heading is wrong and the field dips, the field error's gradient has a small tilt part, so a magnetic disturbance can still move the tilt.
+4. *Why does the report's Madgwick lag in fast rotation, even without noise?* The error of sample `k` is computed at the estimate of step `k − 1`, which is one gyro step behind the measurement, so the correction always pushes towards an orientation one sample ahead. The steady error is about `|ω| Δt`; a higher sample rate or applying the gyro step first removes it.
 
 ## 4. Attitude EKF (`src/+fuse/+att/ekf.m`)
 
