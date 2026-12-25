@@ -1,8 +1,10 @@
 function status = run_all(mode, opts)
 %RUN_ALL Run the project end to end: design table, tests, every study, figures.
 %   run_all('quick') is a smoke run of a few minutes: short simulated runs,
-%   three BROAD trials, the first robot of one UTIAS dataset. Results go to
-%   reports/quick/ (not the published numbers) and quick_results.zip.
+%   three BROAD trials, 15 min of the TUM VI static recording and the first
+%   minute of two TUM VI rooms, the first robot of one UTIAS dataset.
+%   Results go to reports/quick/ (not the published numbers) and
+%   quick_results.zip.
 %
 %   run_all('full') runs everything with the sizes of the config files into
 %   reports/ and packs full_results.zip.
@@ -56,21 +58,17 @@ cleanup = onCleanup(@() diary('off'));
 stamp = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'));
 fprintf('run_all(''%s'') started %s\n', mode, stamp);
 
-phoneCfg = jsondecode(fileread(fullfile(root, 'config', 'phone.json')));
-phoneLogs = fullfile(phoneCfg.folder, {phoneCfg.staticLog, phoneCfg.yawLog, ...
-                                       phoneCfg.tiltLog, phoneCfg.freeLog});
 expFile = @(f) fullfile(root, 'experiments', f);
 att = fullfile(outRoot, 'attitude');
-measured = {fullfile(outRoot, 'allan', 'phone_noise.csv'), fullfile(att, 'broad_noise.csv')};
+allanCsv = fullfile(outRoot, 'allan', 'tumvi_noise.csv');
+measured = {allanCsv, fullfile(att, 'broad_noise.csv')};
 steps = {
     'design', {}, @() design_calculations([], fullfile(outRoot, 'design', 'design_table.csv'))
     'tests', {fullfile(root, 'tests')}, @() run_tests(root, outRoot, mode)
-    'allan_phone', [{expFile('e01_allan_phone.m')}, phoneLogs(1)], ...
-    @() e01_allan_phone(mode, outRoot)
+    'allan', {expFile('e01_allan_tumvi.m')}, @() e01_allan_tumvi(mode, outRoot, dataRoot)
     'broad', {expFile('e02_broad.m')}, @() e02_broad(mode, outRoot, dataRoot)
-    'phone_poses', [{expFile('e03_phone_poses.m'), ...
-                     fullfile(outRoot, 'allan', 'phone_noise.csv')}, phoneLogs(2:4)], ...
-    @() e03_phone_poses(mode, outRoot)
+    'tumvi_rooms', {expFile('e03_tumvi_rooms.m'), allanCsv}, ...
+    @() e03_tumvi_rooms(mode, outRoot, dataRoot)
     'robot_demo', [{expFile('e04_robot_demo.m')}, measured], @() e04_robot_demo(mode, outRoot)
     'consistency', [{expFile('e05_consistency.m')}, measured], @() e05_consistency(mode, outRoot)
     'attitude_nees', [{expFile('e06_attitude_nees.m'), fullfile(att, 'broad_trials.csv')}, ...

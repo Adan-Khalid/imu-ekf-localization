@@ -1,5 +1,5 @@
 {
-  "about": "Simulated robot runs (fuse.sim.robot_run). noise: the true sensor noise, used by the filter in the correctly modelled case. mismatch: effects the filter does not model, zero unless a study sets them. The studies replace Ng and Kg with the measured values (fuse.sim.measured_noise: the phone's Allan analysis, else the BROAD rest phases); the values here are used only when neither exists, and the unit tests use them.",
+  "about": "Simulated robot runs (fuse.sim.robot_run). noise: the true sensor noise, used by the filter in the correctly modelled case. mismatch: effects the filter does not model, zero unless a study sets them. The studies replace Ng and Kg with the measured values (fuse.sim.measured_noise: the Allan analysis of the TUM VI static recording, else the BROAD rest phases); the values here are used only when neither exists, and the unit tests use them.",
   "fs": 100,
   "duration": 300,
   "speed": 0.5,

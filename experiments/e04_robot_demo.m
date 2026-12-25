@@ -4,9 +4,10 @@ function summary = e04_robot_demo(mode, outRoot)
 %   with the realistic mismatch of the config (wheel and gyro scale errors
 %   and wheel slip that the filter does not model). The gyro noise of the
 %   simulation and the filter is the measured one (fuse.sim.measured_noise:
-%   phone Allan values, else BROAD, else the config). It runs odometry-only and odometry-plus-gyro
-%   dead reckoning and the EKF, and writes OUTROOT/robot/demo_run.csv (every
-%   0.1 s: truth, the three estimates and the EKF position covariance),
+%   the Allan values of the TUM VI BMI160, else BROAD, else the config). It
+%   runs odometry-only and odometry-plus-gyro dead reckoning and the EKF,
+%   and writes OUTROOT/robot/demo_run.csv (every 0.1 s: truth, the three
+%   estimates and the EKF position covariance),
 %   demo_summary.csv and the hero figure f06_hero_path.png: odometry alone
 %   drifting away, the EKF on the true path with its 95 % ellipses.
 cfg = fuse.util.read_config('robot_sim');

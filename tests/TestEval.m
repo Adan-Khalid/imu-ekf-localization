@@ -108,7 +108,7 @@ classdef TestEval < matlab.unittest.TestCase
         end
 
         function measured_noise_sources(tc)
-            % Phone values first, then BROAD, then the assumed values.
+            % TUM VI Allan values first, then BROAD, then the assumed values.
             root = tempname;
             tc.addTeardown(@() rmdir(root, 's'));
             assumed = struct('Ng', 1, 'Kb', 2, 'Na', 3);
@@ -123,9 +123,9 @@ classdef TestEval < matlab.unittest.TestCase
             T = table({'gyro'; 'gyro'; 'gyro'; 'accel'; 'accel'; 'accel'}, ...
                       [1e-4; 2e-4; 3e-4; 1e-3; 2e-3; 3e-3], [1e-6; NaN; 3e-6; NaN; NaN; NaN], ...
                       'VariableNames', {'sensor', 'white_density', 'rate_random_walk'});
-            fuse.util.write_csv(T, fullfile(root, 'allan', 'phone_noise.csv'));
+            fuse.util.write_csv(T, fullfile(root, 'allan', 'tumvi_noise.csv'));
             mn = fuse.sim.measured_noise(root, assumed);
-            tc.verifyEqual({mn.source, mn.kb_source}, {'phone', 'phone'});
+            tc.verifyEqual({mn.source, mn.kb_source}, {'tumvi', 'tumvi'});
             tc.verifyEqual([mn.Ng, mn.Na, mn.Kb], [2e-4, 2e-3, 2e-6], 'RelTol', 1e-12);
             mn = fuse.sim.measured_noise(root, assumed, {'broad'});
             tc.verifyEqual(mn.source, 'broad');
