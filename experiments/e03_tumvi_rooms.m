@@ -245,8 +245,8 @@ function make_gif(outRoot, rooms, use, rm, jobs, cfg)
 %   each drawn over the motion-capture orientation (grey outline), with
 %   both inclination errors below. It shows the 12 s with the most rotation
 %   (truth present), 8 frames per second of recording, played in real time.
-%   Frames are grabbed with getframe (exportgraphics took seconds a frame in
-%   MATLAB Online) and scaled to 800 px wide.
+%   Frames are grabbed with print to an image (in MATLAB Online, getframe and
+%   exportgraphics stalled on this scene) and scaled to 800 px wide.
 test = setdiff(use, rm.tuning);
 if isempty(test)
     test = use;
@@ -282,9 +282,7 @@ for m = 1:numel(idx)
         end
     end
     h.cursor.Value = d.t(k) - d.t(i0);
-    drawnow;
-    frame = getframe(f);
-    frames{m} = shrink(frame.cdata, 800);
+    frames{m} = shrink(print(f, '-RGBImage', '-r96'), 800);
 end
 close(f);
 write_gif(outRoot, frames);
