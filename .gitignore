@@ -1,0 +1,31 @@
+# Recordings and caches stay outside git (data/README.md).
+data/raw/
+data/cache/
+data/export/
+config/paths.local.json
+
+# Working notes kept on this laptop only
+docs/PROJECT_PLAN.md
+docs/TASKS.md
+
+# MATLAB editor and build files
+*.asv
+*.autosave
+*.mex*
+slprj/
+codegen/
+resources/project/
+
+# Run state of run_all (reports/logs keeps the logs themselves)
+reports/state/
+
+# The quick run is a smoke test, and the result zips are only for download
+reports/quick/
+reports/logs/*quick*
+/quick_results.zip
+/full_results.zip
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
