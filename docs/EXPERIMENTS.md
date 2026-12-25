@@ -1,0 +1,66 @@
+# Experiments
+
+Each study is a function in `experiments/` that `run_all.m` calls with the mode (`quick` or `full`) and the output folder. Results of a full run go to `reports/`; quick runs go to `reports/quick/` and are never quoted. Every entry below lists its config, seeds and metrics, then its results once a full run has produced them.
+
+## E01 Allan deviation of the phone IMU
+
+- Script: `experiments/e01_allan_phone.m`. Config: `config/phone.json`.
+- Known-truth check first: simulated white noise plus rate random walk (three cases, 100 Hz, 2 h, seeds 1 to 5; quick mode 15 min, seeds 1 and 2); recovered against true values in `reports/allan/sim_recovery.csv`.
+- Data: one static log of at least 2 h after a 10 min warm-up (quick mode uses the first 10 min), each sensor on its own time stamps.
+- Metrics: white noise density, bias instability and rate random walk per axis of gyro and accelerometer; sample rate and time-step jitter.
+- Outputs: `reports/allan/sim_recovery.csv`, `phone_noise.csv`, `phone_adev.csv`, `figures/f01_allan_phone.png` (with the fitted white-noise and random-walk lines), `reports/design/design_table_measured.csv`.
+- Results: not run yet.
+
+## E02 Attitude filters on BROAD
+
+- Script: `experiments/e02_broad.m`. Config: `config/broad.json` (data pinned to one commit of the BROAD repository).
+- Implementation check first: the benchmark's published Madgwick result (all 39 trials, `β = 0.12`, its own start and C code) reproduced, and the same run with the report's field reference.
+- Split: tuning trials 01, 04, 06, 08, 10, 13, 15, 17; every other trial is test only (checked in the code).
+- Same start for every method: orientation and gyro bias from the rest at the start of each trial.
+- Methods: gyro only; complementary, Madgwick and attitude EKF with design settings (from the noise of the longest rest phases of the tuning trials) and with settings tuned on the tuning trials; each with 6 axes (no magnetometer) and 9 axes. EKF ablations: no bias state; accelerometer gate.
+- Metrics: heading, inclination and total RMSE during movement; mean, median and interquartile range over test trials, per group and subgroup; paired per-trial differences with bootstrap 95 % intervals (2000 resamples, seed 7); EKF NEES in motion and at rest (inclination, and full for 9 axes).
+- Outputs: `reports/attitude/broad_reproduction.csv`, `broad_noise.csv`, `broad_tuning.csv`, `broad_trials.csv`, `broad_summary.csv`, `broad_groups.csv`, `broad_paired.csv`, `figures/f03_broad_trial.png`, `f04_broad_rmse.png`.
+- Results: not run yet.
+
+## E03 Phone rotations between known poses
+
+- Script: `experiments/e03_phone_poses.m`. Config: `config/phone.json`.
+- Data: a box turned by 90 degrees against a corner, 10 s rest at each pose; a free-motion log that returns to its start.
+- Metrics: error of each measured turn against 90 degrees; closure angle of the free log.
+- Outputs: `reports/attitude/phone_poses.csv`, `figures/f05_phone_poses.png`.
+- Results: not run yet.
+
+## E04 Robot demo run
+
+- Script: `experiments/e04_robot_demo.m`. Config: `config/robot_sim.json`, test seed 1001, with the realistic mismatch (wheel and gyro scale errors, slip) and the filter unchanged. Gyro noise measured (`docs/DECISIONS.md`, D17); the source is a column of `demo_summary.csv`.
+- Metrics: position RMSE of odometry only and of the EKF; final position error.
+- Outputs: `reports/robot/demo_run.csv`, `demo_summary.csv`, `figures/f06_hero_path.png`.
+- Results: not run yet.
+
+## E05 Robot EKF consistency
+
+- Script: `experiments/e05_consistency.m`. Config: `config/robot_sim.json`.
+- Seeds: test seeds from 1001 (filter starting-error streams separate); 50 runs in full mode, 4 in quick mode.
+- Cases: noise set correctly; process variances 4 times too small and too large; measurement variances 4 times too small; realistic mismatch (wheel scale, gyro scale, slip bursts) with the filter unchanged. Grid of process and measurement scales, each from 1/16 to 16.
+- Metrics: NEES test (4 states, `docs/DECISIONS.md` D9): mean over run means with its 95 % t-interval, and the share of steps inside the per-step band; share of steps with the true position inside the 95 % ellipse; position and heading RMSE of the EKF and both baselines; RMS error against the filter's RMS sigma.
+- Noise: gyro white noise and bias walk measured (D17), source in `reports/robot/sim_noise.csv`.
+- Outputs: `reports/robot/consistency_cases.csv`, `nees_time.csv`, `nees_grid.csv`, `error_bound.csv`, `sim_noise.csv`, `figures/f07_error_bound.png`, `f08_nees_cases.png`, `f09_nees_grid.png`.
+- Results: not run yet.
+
+## E06 Attitude EKF consistency
+
+- Script: `experiments/e06_attitude_nees.m`. Config: `config/attitude_sim.json`, seeds from 5001.
+- Initial gyro bias drawn from the filter's prior in every run. Gyro and accelerometer noise measured (D17), source in `reports/attitude/sim_noise.csv`.
+- Metrics: NEES test (3 degrees of freedom) with 6 and 9 axes; total orientation RMSE. Figure of the BROAD inclination NEES from E02.
+- Note on BROAD NEES: the optical reference has its own error, which the filter's covariance does not include, so NEES on BROAD is an upper estimate.
+- Outputs: `reports/attitude/sim_nees.csv`, `figures/f10_broad_nees.png`.
+- Results: not run yet.
+
+## E07 Robot EKF on the UTIAS recordings
+
+- Script: `experiments/e07_utias.m`. Config: `config/utias.json`.
+- Split: tuning on dataset 1, test on datasets 2 and 3, robots 1 to 5. The files are downloaded inside the run and never copied into this repository.
+- Note: this dataset has velocity commands instead of measured wheel odometry and no gyro, so the yaw rate comes from the commands and the bias state is not used.
+- Metrics: EKF position and heading RMSE, mean NEES over the three pose states, odometry-only position RMSE, share of landmark measurements that pass the gate.
+- Outputs: `reports/robot/utias_tuning.csv`, `utias_test.csv`.
+- Results: not run yet.
