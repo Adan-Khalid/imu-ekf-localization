@@ -152,14 +152,16 @@ end
 end
 
 function h = file_hash(items, mode)
-%FILE_HASH MD5 of the mode and the bytes of every file under ITEMS.
+%FILE_HASH Checksum of the mode and the bytes of every file under ITEMS.
 %   ITEMS are absolute paths of files or folders. A missing path adds its
-%   name only, so a data file that appears later changes the hash.
-md = java.security.MessageDigest.getInstance('MD5');
-md.update(uint8(mode));
+%   name only, so a data file that appears later changes the hash. Base
+%   MATLAB only (MATLAB Online can run without Java): position-weighted
+%   sums modulo three primes, enough to tell that an input changed, not a
+%   cryptographic hash.
+s = feed([0, 0, 0], double(mode));
 for i = 1:numel(items)
     p = items{i};
-    md.update(uint8(p));
+    s = feed(s, double(p));
     if isfile(p)
         files = dir(p);
     elseif isfolder(p)
@@ -174,13 +176,25 @@ for i = 1:numel(items)
         fid = fopen(fullfile(f.folder, f.name), 'r');
         bytes = fread(fid, Inf, '*uint8');
         fclose(fid);
-        md.update(uint8(f.name));
-        if ~isempty(bytes)
-            md.update(bytes);
-        end
+        s = feed(s, double(f.name));
+        s = feed(s, double(bytes));
     end
 end
-h = sprintf('%02x', typecast(md.digest(), 'uint8'));
+h = sprintf('%010d', s);
+end
+
+function s = feed(s, x)
+%FEED Mix the values X into the three running sums S (each below 2^31).
+%   Blocks of 65536 values keep every product exact in double precision.
+p = [2147483647, 2147483629, 2147483587];
+x = x(:);
+for k = 1:65536:numel(x)
+    c = x(k:min(k + 65535, numel(x)));
+    m = (1:numel(c))';
+    v = [sum(c), sum(c .* m), sum(c .* mod(m .* m, 65521))];
+    s = mod(mod(s * 1000003, p) + mod(v, p), p);
+end
+s = mod(mod(s * 1000003, p) + numel(x), p);
 end
 
 function make_dirs(list)

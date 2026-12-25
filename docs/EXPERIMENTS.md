@@ -14,6 +14,10 @@ Code check only. All 32 tests passed and every study ran (the two studies on own
 
 Code check only. All 36 tests passed and all nine steps ran, including the two TUM VI studies: the byte-range downloads worked in MATLAB Online, the white-noise readings from 15 min of the static recording were already close to TUM VI's values from all 111 h, and the room tails held the IMU and truth files. On the one quick tuning room every tuned gain sat at the end of its grid, on the side that trusts the gyro, so the TUM VI grids were widened to end close to gyro only.
 
+## First full run attempt (commit 39b3f5c)
+
+Stopped before the first step: MATLAB Online (R2026b Update 2) now starts without Java, and the checksum that marks finished steps used Java's MD5. It was replaced by a base-MATLAB checksum; no results were produced.
+
 ## E01 Allan deviation of a real IMU at rest (TUM VI)
 
 - Script: `experiments/e01_allan_tumvi.m`. Config: `config/tumvi.json`.
