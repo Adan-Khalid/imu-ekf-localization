@@ -27,9 +27,10 @@
     "maxTruthGapSeconds": 0.05
   },
   "grids": {
-    "tau": [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100],
-    "beta": [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5],
-    "accExtra": [0, 0.1, 0.3, 1, 3, 10]
+    "about": "Wider than the BROAD grids: on the quick run every tuned value sat at the end of the BROAD grid, towards trusting the gyro. Each grid ends close to gyro only (large tau, small beta, large extra noise).",
+    "tau": [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000],
+    "beta": [0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1],
+    "accExtra": [0, 0.3, 1, 3, 10, 30, 100, 300, 1000]
   },
   "ekf": {
     "sigmaTheta0Deg": 1.0,

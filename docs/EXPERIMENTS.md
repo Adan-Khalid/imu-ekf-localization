@@ -10,6 +10,10 @@ Code check only; quick numbers are never quoted. 30 of 32 tests passed. The two 
 
 Code check only. All 32 tests passed and every study ran (the two studies on own phone recordings skipped without logs; they were later replaced by TUM VI data, D2). The BROAD quick metrics are defined on every trial now. Only one tuned value sat at a grid end: the 9-axis EKF chose no extra accelerometer noise, which is the natural lower bound of that setting, so the edge flag now ignores a zero first value. Points for the full run: the UTIAS filter at its lowest-error setting gave a mean NEES well below 3 on the quick crop (conservative), and the 6-axis attitude NEES test needs its 20 runs before it can say anything.
 
+## Quick run 3 (bundle 3, commit a8d2589)
+
+Code check only. All 36 tests passed and all nine steps ran, including the two TUM VI studies: the byte-range downloads worked in MATLAB Online, the white-noise readings from 15 min of the static recording were already close to TUM VI's values from all 111 h, and the room tails held the IMU and truth files. On the one quick tuning room every tuned gain sat at the end of its grid, on the side that trusts the gyro, so the TUM VI grids were widened to end close to gyro only.
+
 ## E01 Allan deviation of a real IMU at rest (TUM VI)
 
 - Script: `experiments/e01_allan_tumvi.m`. Config: `config/tumvi.json`.
