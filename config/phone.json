@@ -1,0 +1,11 @@
+{
+  "about": "Phone recordings made with MATLAB Mobile's sensor logging. The logs are saved by the app to MATLAB Drive; a study that finds no log is skipped and says so.",
+  "folder": "/MATLAB Drive/MobileSensorData",
+  "staticLog": "imuekf_static.mat",
+  "yawLog": "imuekf_yaw.mat",
+  "tiltLog": "imuekf_tilt.mat",
+  "freeLog": "imuekf_free.mat",
+  "restGyroThresholdDps": 1.5,
+  "restMinSeconds": 3,
+  "expectedTurnDeg": 90
+}

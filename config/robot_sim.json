@@ -1,0 +1,51 @@
+{
+  "about": "Simulated robot runs (fuse.sim.robot_run). noise: the true sensor noise, used by the filter in the correctly modelled case. mismatch: effects the filter does not model, zero unless a study sets them. The studies replace Ng and Kg with the measured values (fuse.sim.measured_noise: the phone's Allan analysis, else the BROAD rest phases); the values here are used only when neither exists, and the unit tests use them.",
+  "fs": 100,
+  "duration": 300,
+  "speed": 0.5,
+  "radius": 4,
+  "x0": [0, 0, 0],
+  "landmarks": [[-6, 4], [6, 4], [0, 9], [0, -9], [-6, -4], [6, -4]],
+  "landmarkRate": 5,
+  "maxRange": 7,
+  "fovDeg": 90,
+  "noise": {
+    "sigmaV": 0.05,
+    "wheelRateNoise": 0.02,
+    "Ng": 1.22e-4,
+    "Kg": 1.0e-5,
+    "sigmaB0": 8.7e-4,
+    "sigmaR": 0.10,
+    "sigmaPhiDeg": 2.0
+  },
+  "mismatch": {
+    "speedScale": 0,
+    "wheelRateScale": 0,
+    "gyroScale": 0,
+    "slipRate": 0,
+    "slipFraction": 0,
+    "slipDuration": 0.5
+  },
+  "realisticMismatch": {
+    "speedScale": 0.03,
+    "wheelRateScale": 0.03,
+    "gyroScale": 0.01,
+    "slipRate": 0.05,
+    "slipFraction": 0.3,
+    "slipDuration": 0.5
+  },
+  "filter": {
+    "sigmaPos0": 0.10,
+    "sigmaTheta0Deg": 2.0
+  },
+  "study": {
+    "seedsTest": [1001, 1999],
+    "runsFull": 50,
+    "runsQuick": 4,
+    "sweepRunsFull": 10,
+    "sweepRunsQuick": 1,
+    "durationQuick": 60,
+    "gridScales": [0.0625, 0.25, 1, 4, 16],
+    "storeEvery": 10
+  }
+}

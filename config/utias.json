@@ -1,0 +1,22 @@
+{
+  "about": "UTIAS multi-robot dataset (Leung et al., IJRR 30(8), 2011). The page states no licence: downloaded inside the run, cited, never copied into the repository. Tuning on dataset 1, test on datasets 2 and 3.",
+  "urlTemplate": "ftp://asrl3.utias.utoronto.ca/MRCLAM/MRCLAM%d.zip",
+  "tuningDatasets": [1],
+  "testDatasets": [2, 3],
+  "robots": [1, 2, 3, 4, 5],
+  "fs": 50,
+  "gate": 13.8,
+  "base": {
+    "sigmaV": 0.05,
+    "yawNoiseDensity": 0.05,
+    "sigmaR": 0.10,
+    "sigmaPhiDeg": 3.0,
+    "sigmaPos0": 0.02,
+    "sigmaTheta0Deg": 1.0
+  },
+  "grids": {
+    "processScale": [0.25, 1, 4, 16, 64],
+    "measScale": [0.25, 1, 4, 16]
+  },
+  "quickSeconds": 120
+}
