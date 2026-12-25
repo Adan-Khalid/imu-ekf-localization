@@ -95,14 +95,15 @@ function plot_utias(outRoot, cfg, r, scales)
 %   odometry alone and the EKF with 95 % ellipses every 5 s, against the
 %   motion-capture path and the surveyed landmarks. The preview art is the
 %   EKF panel turned by 90 degrees (the arena is taller than wide), framed
-%   to 794 x 640 and grabbed with print, which keeps the figure size.
+%   on the paths at 794 x 640 with a short legend large enough to read in a
+%   thumbnail, and grabbed with print, which keeps the figure size.
 c = fuse.report.style([]);
 est = fuse.robot.run_ekf(r, make_flt(cfg, scales(1), scales(2), r));
 odo = fuse.robot.dead_reckon(r, 'wheels');
 n = min(numel(r.t), round(cfg.plotSeconds / r.dt));
 same = @(xy) xy;
 lim = view_limits(r, n, same);
-f = figure('Visible', 'off', 'Position', [100, 100, 1200, 600]);
+f = figure('Visible', 'off', 'Position', [100, 100, 1000, 620]);
 titles = {'Odometry only (velocity commands)', 'EKF: commands and landmark sightings'};
 for p = 1:2
     subplot(1, 2, p);
@@ -121,12 +122,21 @@ fuse.report.save_figure(f, fullfile(outRoot, 'figures', 'f11_utias_path.png'));
 turn = @(xy) [xy(:, 2), -xy(:, 1)];
 f = figure('Visible', 'off', 'Position', [0, 0, 794, 640]);
 ax = axes(f, 'Position', [0, 0, 1, 1]);
-draw_path(r, n, est, odo, true, c, 1.6, turn);
+draw_path(r, n, est, odo, true, c, 2.2, turn);
 axis(ax, 'equal');
-axis(ax, fit_aspect(view_limits(r, n, turn), 794 / 640));
+axis(ax, art_limits(r, n, est, odo, turn, 794 / 640));
 set(ax, 'XTickLabel', [], 'YTickLabel', []);
-legend(ax, 'Location', 'best', 'FontSize', 13);
 fuse.report.style(f);
+set(ax.Children, 'HandleVisibility', 'off');
+keys = {'motion-capture path', 'motion capture (truth)'
+        'EKF estimate', 'EKF with 95 % ellipses'
+        'odometry alone', 'odometry alone'};
+h = gobjects(1, 3);
+for k = 1:3
+    h(k) = findobj(ax, 'DisplayName', keys{k, 1});
+    h(k).DisplayName = keys{k, 2};
+end
+legend(ax, h, 'Location', 'south', 'NumColumns', 2, 'FontSize', 20);
 img = print(f, '-RGBImage', '-r192');
 close(f);
 folder = fullfile(outRoot, 'media');
@@ -176,6 +186,18 @@ pts = tf([r.truth(1:n, 1:2); r.landmarks(all(isfinite(r.landmarks), 2), :)]);
 lo = min(pts, [], 1) - 0.4;
 hi = max(pts, [], 1) + 0.4;
 lim = [lo(1), hi(1), lo(2), hi(2)];
+end
+
+function lim = art_limits(r, n, est, odo, tf, aspect)
+%ART_LIMITS Limits around the true, EKF and odometry paths (not every
+%   landmark), with a third more height below for the legend, at
+%   width / height ASPECT in the plot coordinates of TF.
+pts = tf([r.truth(1:n, 1:2); est.x(1:n, 1:2); odo(1:n, 1:2)]);
+lo = min(pts, [], 1) - 0.3;
+hi = max(pts, [], 1) + 0.3;
+lim = fit_aspect([lo(1), hi(1), lo(2), hi(2)], aspect);
+lim(3) = lim(3) - 0.35 * (lim(4) - lim(3));
+lim = fit_aspect(lim, aspect);
 end
 
 function lim = fit_aspect(lim, aspect)
