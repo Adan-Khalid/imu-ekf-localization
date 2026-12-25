@@ -240,8 +240,10 @@ function make_gif(outRoot, rooms, use, rm, jobs, cfg)
 %MAKE_GIF The IMU body in 3-D on the first test room: the EKF with the noise
 %   measured at rest and the EKF with the tuned extra accelerometer noise,
 %   each drawn over the motion-capture orientation (grey outline), with
-%   both inclination errors below. It shows the 20 s with the most rotation
-%   (truth present), 10 frames per second of recording, played in real time.
+%   both inclination errors below. It shows the 12 s with the most rotation
+%   (truth present), 8 frames per second of recording, played in real time.
+%   Frames are grabbed with getframe (exportgraphics took seconds a frame in
+%   MATLAB Online) and scaled to 800 px wide.
 test = setdiff(use, rm.tuning);
 if isempty(test)
     test = use;
@@ -256,14 +258,13 @@ for s = 1:2
     [~, e] = fuse.eval.attitude_errors(q{s}, d.q);
     inc{s} = e * 180 / pi;
 end
-nWin = min(numel(d.t), round(min(20, d.t(end) - d.t(1)) * d.fs));
+nWin = min(numel(d.t), round(min(12, d.t(end) - d.t(1)) * d.fs));
 rate = movmean(vecnorm(d.gyr, 2, 2), [0, nWin - 1], 'Endpoints', 'discard');
 share = movmean(double(d.valid), [0, nWin - 1], 'Endpoints', 'discard');
 [~, i0] = max(rate .* (share > 0.95));
-idx = i0:round(d.fs / 10):(i0 + nWin - 1);
+idx = i0:round(d.fs / 8):(i0 + nWin - 1);
 [f, h] = gif_scene(d, idx, inc, sets, test(1));
 frames = cell(numel(idx), 1);
-tmp = [tempname, '.png'];
 for m = 1:numel(idx)
     k = idx(m);
     for s = 1:2
@@ -279,11 +280,10 @@ for m = 1:numel(idx)
     end
     h.cursor.Value = d.t(k) - d.t(i0);
     drawnow;
-    exportgraphics(f, tmp, 'Resolution', 96);
-    frames{m} = imread(tmp);
+    frame = getframe(f);
+    frames{m} = shrink(frame.cdata, 800);
 end
 close(f);
-delete(tmp);
 write_gif(outRoot, frames);
 end
 
@@ -353,7 +353,7 @@ C(4, :) = 1 - 0.6 * (1 - base);
 end
 
 function write_gif(outRoot, frames)
-%WRITE_GIF Frames (RGB, same scene) to media/tumvi_attitude.gif at 10 frames
+%WRITE_GIF Frames (RGB, same scene) to media/tumvi_attitude.gif at 8 frames
 %   per second with one 128-colour palette; every second frame at half the
 %   rate if the file would pass 8 MB. Also saves the middle frame as a PNG.
 folder = fullfile(outRoot, 'media');
@@ -373,9 +373,9 @@ for every = [1, 2]
     for m = 1:numel(pick)
         X = rgb2ind(frames{pick(m)}, map, 'nodither');
         if m == 1
-            imwrite(X, map, file, 'gif', 'LoopCount', Inf, 'DelayTime', 0.1 * every);
+            imwrite(X, map, file, 'gif', 'LoopCount', Inf, 'DelayTime', 0.125 * every);
         else
-            imwrite(X, map, file, 'gif', 'WriteMode', 'append', 'DelayTime', 0.1 * every);
+            imwrite(X, map, file, 'gif', 'WriteMode', 'append', 'DelayTime', 0.125 * every);
         end
     end
     info = dir(file);
@@ -383,4 +383,30 @@ for every = [1, 2]
         break
     end
 end
+end
+
+function out = shrink(img, W)
+%SHRINK Scale an RGB image down to W pixels wide, keeping the aspect ratio:
+%   average over whole-pixel blocks first (no aliasing of thin lines), then
+%   linear interpolation to the exact size. Base MATLAB only.
+x = double(img);
+k = floor(size(x, 2) / W);
+if k > 1
+    H2 = floor(size(x, 1) / k) * k;
+    W2 = floor(size(x, 2) / k) * k;
+    acc = zeros(H2 / k, W2 / k, size(x, 3));
+    for a = 1:k
+        for b = 1:k
+            acc = acc + x(a:k:H2, b:k:W2, :);
+        end
+    end
+    x = acc / k^2;
+end
+h = round(size(x, 1) * W / size(x, 2));
+[xq, yq] = meshgrid(linspace(1, size(x, 2), W), linspace(1, size(x, 1), h));
+out = zeros(h, W, size(x, 3));
+for c = 1:size(x, 3)
+    out(:, :, c) = interp2(x(:, :, c), xq, yq);
+end
+out = uint8(round(out));
 end
