@@ -9,12 +9,19 @@ function q = madgwick(acc, gyr, mag, fs, beta, q0, variant)
 %   frame of the paper; input and output are converted so that Q0 and Q are
 %   sensor-to-earth quaternions in the east-north-up frame.
 %
-%   VARIANT (optional) sets the magnetic reference field b = [bx 0 bz]:
-%     'paper'          bx = |h_xy|, bz = h_z with h = R(q) m (default), as in
-%                      the 2010 report and the example code printed in it
-%     'original_code'  half of those values, as in the later open-source C
-%                      code that the BROAD benchmark used for its published
-%                      reference results; only for reproducing those numbers
+%   VARIANT (optional):
+%     'paper'          the 2010 report (default): reference field
+%                      bx = |h_xy|, bz = h_z with h = R(q) m, and the error
+%                      of sample k evaluated at the estimate of step k-1
+%     'original_code'  as 'paper' with half the reference field, as in the
+%                      later open-source C code that the BROAD benchmark used
+%                      for its published results; only for reproducing them
+%     'predict_first'  as 'paper', but the gyro step is applied first and the
+%                      error of sample k is evaluated at that prediction
+%   In 'paper' order the estimate compared with sample k is one sample old,
+%   so in fast rotation the filter leads the truth by up to |w| / FS (about
+%   0.6 deg at 1 rad/s and 100 Hz) even without noise; 'predict_first'
+%   removes that lag and is used as an ablation only.
 if nargin < 7
     variant = 'paper';
 end
@@ -22,6 +29,7 @@ fieldScale = 1;
 if strcmp(variant, 'original_code')
     fieldScale = 0.5;
 end
+predictFirst = strcmp(variant, 'predict_first');
 dt = 1 / fs;
 useMag = ~isempty(mag);
 rz = [cos(pi / 4), 0, 0, sin(pi / 4)];
@@ -35,6 +43,11 @@ q = zeros(n, 4);
 q(1, :) = qk;
 for k = 2:n
     qdot = 0.5 * fuse.quat.multiply(qk, [0, gyr(k, :)]);
+    if predictFirst
+        qk = qk + qdot * dt;
+        qk = qk / norm(qk);
+        qdot = zeros(1, 4);
+    end
     a = acc(k, :);
     na = norm(a);
     if na > 0

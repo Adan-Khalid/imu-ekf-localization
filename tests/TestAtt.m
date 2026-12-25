@@ -35,9 +35,25 @@ classdef TestAtt < matlab.unittest.TestCase
                    fuse.att.madgwick(sim.acc, sim.gyr, sim.mag, sim.fs, 0.01, q0), ...
                    e6.q, e9.q};
             names = {'gyro', 'comp6', 'comp9', 'madg6', 'madg9', 'ekf6', 'ekf9'};
+            % The report's Madgwick compares sample k with the estimate of
+            % step k-1, so it may lead the truth by up to max|w| dt plus its
+            % own correction step 2 beta dt; with the gyro step first it is
+            % exact like the others.
+            dt = 1 / sim.fs;
+            lagBound = 1.1 * (max(sqrt(sum(sim.gyr.^2, 2))) + 2 * 0.01) * dt * 180 / pi;
+            bound = [0.05, 0.05, 0.05, lagBound, lagBound, 0.05, 0.05];
             for i = 1:numel(est)
                 [~, ~, tot] = fuse.eval.attitude_errors(est{i}, sim.q);
-                tc.verifyLessThan(max(tot) * 180 / pi, 0.05, names{i});
+                tc.verifyLessThan(max(tot) * 180 / pi, bound(i), names{i});
+            end
+            for useMag = [false, true]
+                mag = [];
+                if useMag
+                    mag = sim.mag;
+                end
+                qp = fuse.att.madgwick(sim.acc, sim.gyr, mag, sim.fs, 0.01, q0, 'predict_first');
+                [~, ~, tot] = fuse.eval.attitude_errors(qp, sim.q);
+                tc.verifyLessThan(max(tot) * 180 / pi, 0.05, 'madgwick predict_first');
             end
         end
 
@@ -49,7 +65,7 @@ classdef TestAtt < matlab.unittest.TestCase
                          'sigmaTheta0', 0.2, 'sigmaB0', 0.01, 'g', cfg.g);
             e6 = fuse.att.ekf(sim.acc, sim.gyr, [], sim.fs, prm, q0);
             est = {fuse.att.complementary(sim.acc, sim.gyr, [], sim.fs, 1, q0), ...
-                   fuse.att.madgwick(sim.acc, sim.gyr, [], sim.fs, 0.1, q0), ...
+                   fuse.att.madgwick(sim.acc, sim.gyr, [], sim.fs, 0.1, q0, 'predict_first'), ...
                    e6.q};
             for i = 1:numel(est)
                 [~, inc] = fuse.eval.attitude_errors(est{i}, sim.q);
