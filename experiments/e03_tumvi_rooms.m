@@ -245,8 +245,8 @@ function make_gif(outRoot, rooms, use, rm, jobs, cfg)
 %   each drawn over the motion-capture orientation (grey outline), with
 %   both inclination errors below. It shows the 12 s with the most rotation
 %   (truth present), 8 frames per second of recording, played in real time.
-%   Frames are grabbed with print to an image (in MATLAB Online, getframe and
-%   exportgraphics stalled on this scene) and scaled to 800 px wide.
+%   Frames are grabbed with getframe from a visible figure window (in MATLAB
+%   Online, frames of a hidden figure stalled) and scaled to 800 px wide.
 test = setdiff(use, rm.tuning);
 if isempty(test)
     test = use;
@@ -282,7 +282,12 @@ for m = 1:numel(idx)
         end
     end
     h.cursor.Value = d.t(k) - d.t(i0);
-    frames{m} = shrink(print(f, '-RGBImage', '-r96'), 800);
+    drawnow;
+    frame = getframe(f);
+    frames{m} = shrink(frame.cdata, 800);
+    if mod(m, 24) == 0
+        fprintf('  GIF frame %d of %d\n', m, numel(idx));
+    end
 end
 close(f);
 write_gif(outRoot, frames);
@@ -292,7 +297,8 @@ function [f, h] = gif_scene(d, idx, inc, sets, room)
 %GIF_SCENE Figure with two 3-D views and the error strip; H holds the
 %   handles that change per frame and the body vertices (8-by-3, m).
 blues = [0.45, 0.66, 0.92; 0.00, 0.30, 0.68];
-f = figure('Visible', 'off', 'Position', [100, 100, 900, 560], 'Color', 'w');
+f = figure('WindowStyle', 'normal', 'Position', [20, 20, 900, 560], 'Color', 'w', ...
+           'Renderer', 'opengl');
 annotation(f, 'rectangle', [0, 0, 1, 1], 'Color', [0.92, 0.92, 0.92]);
 annotation(f, 'textbox', [0, 0.92, 1, 0.07], 'EdgeColor', 'none', 'FontSize', 13, ...
            'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'String', ...
