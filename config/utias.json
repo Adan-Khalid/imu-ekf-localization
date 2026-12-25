@@ -15,8 +15,8 @@
     "sigmaTheta0Deg": 1.0
   },
   "grids": {
-    "processScale": [0.25, 1, 4, 16, 64],
-    "measScale": [0.25, 1, 4, 16]
+    "processScale": [0.25, 1, 4, 16, 64, 256],
+    "measScale": [0.25, 1, 4, 16, 64]
   },
   "quickSeconds": 120
 }

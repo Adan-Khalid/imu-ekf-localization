@@ -242,6 +242,8 @@ function [tuned, T] = tune_settings(cfg, trials, noise)
 gr = cfg.grids;
 specs = {'complementary', gr.tau; 'madgwick', gr.beta; 'ekf', gr.accExtra};
 rows = {};
+chosen = false(0, 1);
+edge = false(0, 1);
 for s = 1:size(specs, 1)
     for useMag = [false, true]
         err = zeros(numel(specs{s, 2}), 1);
@@ -262,9 +264,13 @@ for s = 1:size(specs, 1)
         end
         [~, b] = min(err);
         tuned.(sprintf('%s%d', specs{s, 1}, 6 + 3 * useMag)) = specs{s, 2}(b);
+        chosen = [chosen; (1:numel(err))' == b]; %#ok<AGROW>
+        edge = [edge; repmat(b == 1 || b == numel(err), numel(err), 1)]; %#ok<AGROW>
     end
 end
 T = cell2table(rows, 'VariableNames', {'method', 'axes', 'value', 'mean_rmse_deg'});
+T.chosen = chosen;
+T.choice_at_grid_edge = edge;
 end
 
 function [q, out] = run_method(d, method, useMag, value, setting, cfg, noise)
@@ -281,7 +287,11 @@ switch method
     case 'complementary'
         q = fuse.att.complementary(d.acc, gyr, mag, d.fs, value, d.q0);
     case 'madgwick'
-        q = fuse.att.madgwick(d.acc, gyr, mag, d.fs, value, d.q0);
+        variant = 'paper';
+        if strcmp(setting, 'predict_first')
+            variant = 'predict_first';
+        end
+        q = fuse.att.madgwick(d.acc, gyr, mag, d.fs, value, d.q0, variant);
     case 'ekf'
         e = cfg.ekf;
         prm = struct('Ng', noise.Ng, 'Kb', e.Kb, 'Na', noise.Na, 'accExtra', value, ...
@@ -313,6 +323,7 @@ for useMag = [false, true]
                    'complementary', useMag, 'tuned', tc; ...
                    'madgwick', useMag, 'design', design.beta; ...
                    'madgwick', useMag, 'tuned', tm; ...
+                   'madgwick', useMag, 'predict_first', tm; ...
                    'ekf', useMag, 'design', design.accExtra; ...
                    'ekf', useMag, 'tuned', te; ...
                    'ekf', useMag, 'no_bias_state', te; ...

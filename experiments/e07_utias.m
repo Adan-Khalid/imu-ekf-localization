@@ -37,20 +37,29 @@ if strcmp(mode, 'quick')
 end
 runs = load_runs(cfg, dirs, tuneSets, robots, mode);
 gr = cfg.grids;
-rows = zeros(0, 3);
+rows = zeros(0, 4);
 for a = gr.processScale(:)'
     for b = gr.measScale(:)'
         e = zeros(numel(runs), 1);
+        nm = zeros(numel(runs), 1);
         for i = 1:numel(runs)
             est = fuse.robot.run_ekf(runs{i}, make_flt(cfg, a, b, runs{i}));
-            e(i) = sqrt(mean(sum((est.x(:, 1:2) - runs{i}.truth(:, 1:2)).^2, 2)));
+            err = runs{i}.truth(:, 1:3) - est.x(:, 1:3);
+            err(:, 3) = fuse.util.wrap(err(:, 3));
+            e(i) = sqrt(mean(sum(err(:, 1:2).^2, 2)));
+            nm(i) = mean(fuse.eval.nees(err, est.P(1:3, 1:3, :)), 'omitnan');
         end
-        rows(end + 1, :) = [a, b, mean(e)]; %#ok<AGROW>
+        rows(end + 1, :) = [a, b, mean(e), mean(nm)]; %#ok<AGROW>
     end
 end
-tuning = array2table(rows, 'VariableNames', {'process_scale', 'meas_scale', 'mean_pos_rmse_m'});
-fuse.util.write_csv(tuning, fullfile(outDir, 'utias_tuning.csv'));
 [~, best] = min(rows(:, 3));
+tuning = array2table(rows, 'VariableNames', {'process_scale', 'meas_scale', 'mean_pos_rmse_m', ...
+                                             'mean_nees_3'});
+tuning.chosen = (1:size(rows, 1))' == best;
+atEdge = ismember(rows(best, 1), gr.processScale([1, end])) || ...
+         ismember(rows(best, 2), gr.measScale([1, end]));
+tuning.choice_at_grid_edge = repmat(atEdge, size(rows, 1), 1);
+fuse.util.write_csv(tuning, fullfile(outDir, 'utias_tuning.csv'));
 
 test = load_runs(cfg, dirs, testSets, robots, mode);
 out = {};
