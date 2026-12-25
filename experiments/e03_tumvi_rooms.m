@@ -86,11 +86,14 @@ fuse.util.write_csv(T, fullfile(outDir, 'tumvi_rooms.csv'));
 summary = summarise(T);
 fuse.util.write_csv(summary, fullfile(outDir, 'tumvi_summary.csv'));
 plot_room(outRoot, rooms, use, rm, jobs, cfg, band);
+note = fullfile(outRoot, 'media', 'tumvi_gif_skipped.csv');
+if isfile(note)
+    delete(note);
+end
 try
     make_gif(outRoot, rooms, use, rm, jobs, cfg);
 catch err
-    fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), ...
-                        fullfile(outRoot, 'media', 'tumvi_gif_skipped.csv'));
+    fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), note);
 end
 end
 

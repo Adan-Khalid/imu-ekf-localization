@@ -9,9 +9,9 @@ function summary = e07_utias(mode, outRoot, dataRoot)
 %   dataset has velocity commands instead of wheel odometry and no gyro, so
 %   the yaw rate comes from the commands and the bias state is not used.
 %   Writes OUTROOT/robot/utias_tuning.csv and utias_test.csv; a note if the
-%   download fails. Figures: f10_utias_path.png (first test robot, odometry
+%   download fails. Figures: f11_utias_path.png (first test robot, odometry
 %   alone and the EKF with 95 % ellipses against motion capture) and
-%   media/utias_art.png, the same path without titles for the preview.
+%   media/utias_art.png, the EKF panel without titles for the preview.
 cfg = fuse.util.read_config('utias');
 outDir = fullfile(outRoot, 'robot');
 folder = fullfile(dataRoot, 'utias');
@@ -86,24 +86,27 @@ try
     plot_utias(outRoot, cfg, test{1}, rows(best, 1:2));
 catch err
     fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), ...
-                        fullfile(outRoot, 'figures', 'f10_utias_path_skipped.csv'));
+                        fullfile(outRoot, 'figures', 'f11_utias_path_skipped.csv'));
 end
 end
 
 function plot_utias(outRoot, cfg, r, scales)
 %PLOT_UTIAS One real robot over the first plotSeconds of its recording:
 %   odometry alone and the EKF with 95 % ellipses every 5 s, against the
-%   motion-capture path and the surveyed landmarks.
+%   motion-capture path and the surveyed landmarks. The preview art is the
+%   EKF panel turned by 90 degrees (the arena is taller than wide), framed
+%   to 794 x 640 and grabbed with print, which keeps the figure size.
 c = fuse.report.style([]);
 est = fuse.robot.run_ekf(r, make_flt(cfg, scales(1), scales(2), r));
 odo = fuse.robot.dead_reckon(r, 'wheels');
 n = min(numel(r.t), round(cfg.plotSeconds / r.dt));
-lim = view_limits(r, n);
+same = @(xy) xy;
+lim = view_limits(r, n, same);
 f = figure('Visible', 'off', 'Position', [100, 100, 1200, 600]);
 titles = {'Odometry only (velocity commands)', 'EKF: commands and landmark sightings'};
 for p = 1:2
     subplot(1, 2, p);
-    draw_path(r, n, est, odo, p == 2, c, 1);
+    draw_path(r, n, est, odo, p == 2, c, 1, same);
     axis equal;
     axis(lim);
     xlabel('x (m)');
@@ -113,33 +116,45 @@ for p = 1:2
 end
 sgtitle(sprintf('UTIAS dataset %d, robot %d, first %d s: estimate against motion capture', ...
                 r.dataset, r.robot, round(n * r.dt)));
-fuse.report.save_figure(f, fullfile(outRoot, 'figures', 'f10_utias_path.png'));
+fuse.report.save_figure(f, fullfile(outRoot, 'figures', 'f11_utias_path.png'));
 
-f = figure('Visible', 'off', 'Position', [100, 100, 760, 640]);
-axes('Position', [0.03, 0.03, 0.94, 0.94]);
-draw_path(r, n, est, odo, true, c, 1.6);
-axis equal;
-axis(lim);
-set(gca, 'XTickLabel', [], 'YTickLabel', []);
-legend('Location', 'northwest', 'FontSize', 13);
-fuse.report.save_figure(f, fullfile(outRoot, 'media', 'utias_art.png'));
+turn = @(xy) [xy(:, 2), -xy(:, 1)];
+f = figure('Visible', 'off', 'Position', [0, 0, 794, 640]);
+ax = axes(f, 'Position', [0, 0, 1, 1]);
+draw_path(r, n, est, odo, true, c, 1.6, turn);
+axis(ax, 'equal');
+axis(ax, fit_aspect(view_limits(r, n, turn), 794 / 640));
+set(ax, 'XTickLabel', [], 'YTickLabel', []);
+legend(ax, 'Location', 'best', 'FontSize', 13);
+fuse.report.style(f);
+img = print(f, '-RGBImage', '-r192');
+close(f);
+folder = fullfile(outRoot, 'media');
+if ~isfolder(folder)
+    mkdir(folder);
+end
+imwrite(img, fullfile(folder, 'utias_art.png'));
 end
 
-function draw_path(r, n, est, odo, withEkf, c, w)
+function draw_path(r, n, est, odo, withEkf, c, w, tf)
 %DRAW_PATH Landmarks, the true path, odometry and (WITHEKF) the EKF path
-%   with its 95 % ellipses, for the first N samples; W scales line widths.
+%   with its 95 % ellipses, for the first N samples; W scales line widths
+%   and TF maps N-by-2 points to plot coordinates (a rotation or identity).
 hold on;
-plot(r.landmarks(:, 1), r.landmarks(:, 2), 'k^', 'MarkerFaceColor', [0.35, 0.35, 0.35], ...
+lm = tf(r.landmarks);
+plot(lm(:, 1), lm(:, 2), 'k^', 'MarkerFaceColor', [0.35, 0.35, 0.35], ...
      'MarkerSize', 6 + 2 * w, 'DisplayName', 'landmarks (surveyed)');
-plot(r.truth(1:n, 1), r.truth(1:n, 2), 'Color', c.truth, 'LineWidth', 1.2 * w, ...
+xy = tf(r.truth(1:n, 1:2));
+plot(xy(:, 1), xy(:, 2), 'Color', c.truth, 'LineWidth', 1.2 * w, ...
      'DisplayName', 'motion-capture path');
-plot(odo(1:n, 1), odo(1:n, 2), '--', 'Color', c.odometry, 'LineWidth', 1.2 * w, ...
+xy = tf(odo(1:n, 1:2));
+plot(xy(:, 1), xy(:, 2), '--', 'Color', c.odometry, 'LineWidth', 1.2 * w, ...
      'DisplayName', 'odometry alone');
 if withEkf
     step = round(5 / r.dt);
     first = true;
     for k = step:step:n
-        xy = fuse.report.ellipse(est.x(k, 1:2), est.P(1:2, 1:2, k), 0.95);
+        xy = tf(fuse.report.ellipse(est.x(k, 1:2), est.P(1:2, 1:2, k), 0.95));
         h = fill(xy(:, 1), xy(:, 2), c.band, 'EdgeColor', c.ekf, 'FaceAlpha', 0.45, ...
                  'LineWidth', 0.6, 'DisplayName', '95 % ellipse (EKF)');
         if ~first
@@ -147,20 +162,34 @@ if withEkf
         end
         first = false;
     end
-    plot(est.x(1:n, 1), est.x(1:n, 2), 'Color', c.ekf, 'LineWidth', 1.5 * w, ...
-         'DisplayName', 'EKF estimate');
+    xy = tf(est.x(1:n, 1:2));
+    plot(xy(:, 1), xy(:, 2), 'Color', c.ekf, 'LineWidth', 1.5 * w, 'DisplayName', 'EKF estimate');
 end
-plot(r.truth(1, 1), r.truth(1, 2), 'ko', 'MarkerFaceColor', 'w', 'MarkerSize', 5 + 2 * w, ...
-     'DisplayName', 'start');
+xy = tf(r.truth(1, 1:2));
+plot(xy(1), xy(2), 'ko', 'MarkerFaceColor', 'w', 'MarkerSize', 5 + 2 * w, 'DisplayName', 'start');
 end
 
-function lim = view_limits(r, n)
-%VIEW_LIMITS Axis limits around the true path and the landmarks (odometry
-%   that leaves the arena is cut off, not followed).
-pts = [r.truth(1:n, 1:2); r.landmarks(all(isfinite(r.landmarks), 2), :)];
+function lim = view_limits(r, n, tf)
+%VIEW_LIMITS Axis limits around the true path and the landmarks, in the
+%   plot coordinates of TF (odometry that leaves the arena is cut off).
+pts = tf([r.truth(1:n, 1:2); r.landmarks(all(isfinite(r.landmarks), 2), :)]);
 lo = min(pts, [], 1) - 0.4;
 hi = max(pts, [], 1) + 0.4;
 lim = [lo(1), hi(1), lo(2), hi(2)];
+end
+
+function lim = fit_aspect(lim, aspect)
+%FIT_ASPECT Widen the shorter side of the axis limits LIM about its centre
+%   so that width / height equals ASPECT and equal scaling fills the axes.
+w = lim(2) - lim(1);
+h = lim(4) - lim(3);
+if w / h < aspect
+    pad = (aspect * h - w) / 2;
+    lim(1:2) = lim(1:2) + [-pad, pad];
+else
+    pad = (w / aspect - h) / 2;
+    lim(3:4) = lim(3:4) + [-pad, pad];
+end
 end
 
 function target = fetch(cfg, ds, folder)
