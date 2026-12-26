@@ -110,7 +110,7 @@ for i = 1:size(sets, 1)
 end
 
 T = cell2table(rows, 'VariableNames', {'quantity', 'value', 'unit', 'formula', 'note'});
-disp(T);
+fprintf('%s', formattedDisplayText(T, 'SuppressMarkup', true));
 outDir = fileparts(outFile);
 if ~isfolder(outDir)
     mkdir(outDir);

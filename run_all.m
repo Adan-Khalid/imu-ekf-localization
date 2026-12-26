@@ -16,6 +16,11 @@ function status = run_all(mode, opts)
 %   marker, so it runs again next time. reports/logs keeps the run log and
 %   progress_<mode>.csv (one row per step: status, seconds).
 %
+%   The run ends with an output check, written to
+%   reports/logs/run_check_<mode>.txt: every step passed or was done earlier,
+%   every test passed, every table and picture the README uses exists, and
+%   no step left a skip note. It prints RUN CHECK: PASS or RUN CHECK: FAIL.
+%
 %   Options (name-value):
 %     'force'       cell of step names to run again
 %     'stopOnError' stop at the first failed step (default false)
@@ -117,8 +122,9 @@ for i = 1:n
 end
 status = table(steps(:, 1), stepStatus, seconds, message, ...
                'VariableNames', {'step', 'status', 'seconds', 'message'});
-disp(status);
+fprintf('%s', formattedDisplayText(status, 'SuppressMarkup', true));
 fuse.util.write_csv(status, fullfile(logDir, ['status_', mode, '.csv']));
+run_check(outRoot, logDir, mode, stepStatus);
 zipFile = fullfile(root, [mode, '_results.zip']);
 if strcmp(mode, 'quick')
     zip(zipFile, {fullfile('reports', 'quick'), fullfile('reports', 'logs')}, root);
@@ -197,6 +203,46 @@ for k = 1:65536:numel(x)
     s = mod(mod(s * 1000003, p) + mod(v, p), p);
 end
 s = mod(mod(s * 1000003, p) + numel(x), p);
+end
+
+function run_check(outRoot, logDir, mode, stepStatus)
+%RUN_CHECK Check the outputs of a run and write run_check_<mode>.txt.
+need = {'allan/sim_recovery.csv', 'allan/tumvi_noise.csv', 'allan/tumvi_reference.csv', ...
+        'attitude/broad_reproduction.csv', 'attitude/broad_summary.csv', ...
+        'attitude/broad_paired.csv', 'attitude/tumvi_summary.csv', 'attitude/sim_nees.csv', ...
+        'robot/demo_summary.csv', 'robot/consistency_cases.csv', 'robot/utias_tuning.csv', ...
+        'robot/utias_test.csv', 'tests/test_results.csv', 'figures/f01_allan_tumvi.png', ...
+        'figures/f03_broad_trial.png', 'figures/f04_broad_rmse.png', ...
+        'figures/f05_tumvi_room.png', 'figures/f06_hero_path.png', ...
+        'figures/f07_error_bound.png', 'figures/f08_nees_cases.png', ...
+        'figures/f09_nees_grid.png', 'figures/f10_broad_nees.png', ...
+        'figures/f11_utias_path.png', 'media/tumvi_attitude.gif', 'media/social_preview.png'};
+problems = {};
+bad = ~ismember(stepStatus, {'PASS', 'done earlier'});
+if any(bad)
+    problems{end + 1} = ['steps not passed: ', strjoin(stepStatus(bad)', ', ')];
+end
+missing = need(~cellfun(@(f) isfile(fullfile(outRoot, f)), need));
+if ~isempty(missing)
+    problems{end + 1} = ['missing: ', strjoin(missing, ', ')];
+end
+tests = fullfile(outRoot, 'tests', 'test_results.csv');
+if isfile(tests)
+    T = readtable(tests);
+    if any(T.failed > 0) || any(T.incomplete > 0)
+        problems{end + 1} = 'a test failed or did not finish';
+    end
+end
+notes = dir(fullfile(outRoot, '**', '*_skipped.csv'));
+if ~isempty(notes)
+    problems{end + 1} = ['skip notes: ', strjoin({notes.name}, ', ')];
+end
+verdict = 'RUN CHECK: PASS';
+if ~isempty(problems)
+    verdict = ['RUN CHECK: FAIL (', strjoin(problems, '; '), ')'];
+end
+write_text(fullfile(logDir, ['run_check_', mode, '.txt']), verdict);
+fprintf('%s\n', verdict);
 end
 
 function make_dirs(list)
