@@ -82,11 +82,14 @@ summary = cell2table(out, 'VariableNames', {'dataset', 'robot', 'duration_s', 'e
     'ekf_head_rmse_deg', 'mean_nees_3', 'odometry_pos_rmse_m', 'landmark_measurements', ...
     'share_measurements_used', 'process_scale', 'meas_scale'});
 fuse.util.write_csv(summary, fullfile(outDir, 'utias_test.csv'));
+note = fullfile(outRoot, 'figures', 'f11_utias_path_skipped.csv');
+if isfile(note)
+    delete(note);
+end
 try
     plot_utias(outRoot, cfg, test{1}, rows(best, 1:2));
 catch err
-    fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), ...
-                        fullfile(outRoot, 'figures', 'f11_utias_path_skipped.csv'));
+    fuse.util.write_csv(table({err.message}, 'VariableNames', {'note'}), note);
 end
 end
 
