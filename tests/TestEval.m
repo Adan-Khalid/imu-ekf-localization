@@ -43,6 +43,14 @@ classdef TestEval < matlab.unittest.TestCase
             tc.verifyEqual([h, inc], [0, 0.15], 'AbsTol', 1e-12);
         end
 
+        function missing_reference_gives_nan(tc)
+            qRef = [fuse.quat.from_rotvec([0.1, 0.2, 0.3]); nan(1, 4)];
+            qEst = fuse.quat.from_rotvec([0.1, 0.2, 0.35]);
+            [h, inc, tot] = fuse.eval.attitude_errors([qEst; qEst], qRef);
+            tc.verifyTrue(all(isfinite([h(1), inc(1), tot(1)])));
+            tc.verifyTrue(all(isnan([h(2), inc(2), tot(2)])));
+        end
+
         function attitude_nees_of_known_error(tc)
             qRef = fuse.quat.from_rotvec([0.2, -0.1, 0.4]);
             d = [0.01, -0.02, 0.005];
