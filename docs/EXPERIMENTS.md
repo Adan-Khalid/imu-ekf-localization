@@ -18,9 +18,13 @@ Code check only. All 36 tests passed and all nine steps ran, including the two T
 
 Stopped before the first step: MATLAB Online (R2026b Update 2) now starts without Java, and the checksum that marks finished steps used Java's MD5. It was replaced by a base-MATLAB checksum; no results were produced.
 
-## Full run (code of commit 7327b28)
+## First full run (code of commit 7327b28)
 
 Run in MATLAB Online (R2026b) over four sessions on 26 December 2026, resuming from the checkpoint after each finished step; `reports/logs/progress_full.csv` lists every step of every session with its status and time. All 36 tests passed. The studies E01 to E06 ran first; later sessions redid only the steps whose scripts changed (the room study for its animation, the UTIAS study for its figure and the preview). `run_all` reruns a step whenever its code or config changes, and between those sessions only the three scripts that draw the visuals changed, so every file in `reports/` is what commit 7327b28 produces. Commit 1969718 only clears an old skip note before the UTIAS figure is drawn.
+
+## Scoring fix after the first full run (commit 5257d65)
+
+While the README was being written from the first full run, the BROAD trial figure showed the error dropping to exactly zero at single samples. Those are samples where the motion-capture truth is missing (NaN). `fuse.eval.attitude_errors` clamped with `min(x, 1)`, and MATLAB's `min` skips NaN, so a missing sample became `acos(1) = 0`: an error of zero inside every BROAD RMSE (reproduction, tuning and test) and in the figures. The TUM VI scoring already kept only samples with truth (`d.valid`), so its numbers were not affected; its figure and animation were. The clamp now keeps NaN (`'includenan'`), a test (`missing_reference_gives_nan`) covers it, and the same flag went into `fuse.quat.angle`. Before the final run, `run_all` also gained an output check, and `e01` and `e07` write summary tables (`sim_recovery_summary.csv`, `utias_summary.csv`) so that every README number is read from a table. The results below are replaced by those of the final full run.
 
 ## E01 Allan deviation of a real IMU at rest (TUM VI)
 

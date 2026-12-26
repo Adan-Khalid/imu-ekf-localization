@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "IMU Attitude and EKF Robot Localization, Tuned from Measured Sensor Noise"
+type: software
+authors:
+  - family-names: Khalid
+    given-names: Adan
+    affiliation: "NUST College of Electrical and Mechanical Engineering"
+abstract: >-
+  MATLAB study of filter tuning from measured IMU noise. The noise of a
+  BMI160 IMU is measured with Allan deviation on the TUM VI static
+  recording and used to set a complementary filter, a Madgwick filter, a
+  multiplicative attitude EKF and a robot EKF. The filters are scored
+  against motion-capture truth on the TUM VI room sequences, the BROAD
+  benchmark and the UTIAS multi-robot dataset, and the Kalman filters are
+  checked for consistency with the NEES test.
+license: MIT
+repository-code: "https://github.com/Adan-Khalid/imu-ekf-localization"
+keywords:
+  - IMU
+  - Allan variance
+  - attitude estimation
+  - extended Kalman filter
+  - robot localization
+  - filter consistency
+  - NEES
+  - MATLAB
