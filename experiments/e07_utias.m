@@ -127,7 +127,6 @@ axis(ax, 'equal');
 axis(ax, art_limits(r, n, est, odo, turn, 794 / 640));
 set(ax, 'XTickLabel', [], 'YTickLabel', []);
 fuse.report.style(f);
-set(ax.Children, 'HandleVisibility', 'off');
 keys = {'motion-capture path', 'motion capture (truth)'
         'EKF estimate', 'EKF with 95 % ellipses'
         'odometry alone', 'odometry alone'};
