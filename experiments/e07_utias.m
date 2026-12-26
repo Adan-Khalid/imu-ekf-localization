@@ -8,8 +8,9 @@ function summary = e07_utias(mode, outRoot, dataRoot)
 %   the three pose states, against odometry-only dead reckoning. The
 %   dataset has velocity commands instead of wheel odometry and no gyro, so
 %   the yaw rate comes from the commands and the bias state is not used.
-%   Writes OUTROOT/robot/utias_tuning.csv and utias_test.csv; a note if the
-%   download fails. Figures: f11_utias_path.png (first test robot, odometry
+%   Writes OUTROOT/robot/utias_tuning.csv, utias_test.csv and
+%   utias_summary.csv (median, smallest and largest value over the test
+%   runs); a note if the download fails. Figures: f11_utias_path.png (first test robot, odometry
 %   alone and the EKF with 95 % ellipses against motion capture) and
 %   media/utias_art.png, the EKF panel without titles for the preview.
 cfg = fuse.util.read_config('utias');
@@ -82,6 +83,9 @@ summary = cell2table(out, 'VariableNames', {'dataset', 'robot', 'duration_s', 'e
     'ekf_head_rmse_deg', 'mean_nees_3', 'odometry_pos_rmse_m', 'landmark_measurements', ...
     'share_measurements_used', 'process_scale', 'meas_scale'});
 fuse.util.write_csv(summary, fullfile(outDir, 'utias_test.csv'));
+fuse.util.write_csv(spread(summary, {'ekf_pos_rmse_m', 'ekf_head_rmse_deg', 'mean_nees_3', ...
+                                     'odometry_pos_rmse_m', 'share_measurements_used'}), ...
+                    fullfile(outDir, 'utias_summary.csv'));
 note = fullfile(outRoot, 'figures', 'f11_utias_path_skipped.csv');
 if isfile(note)
     delete(note);
@@ -277,4 +281,12 @@ flt.useGyro = false;
 flt.gate = cfg.gate;
 flt.P0 = diag([b.sigmaPos0^2, b.sigmaPos0^2, (b.sigmaTheta0Deg * pi / 180)^2, 0]);
 flt.x0 = run.truth(1, :)';
+end
+
+function S = spread(T, names)
+%SPREAD Median, smallest and largest value of each column over the test runs.
+v = T{:, names};
+S = table(names(:), median(v, 1)', min(v, [], 1)', max(v, [], 1)', ...
+          repmat(height(T), numel(names), 1), ...
+          'VariableNames', {'metric', 'median', 'min', 'max', 'runs'});
 end

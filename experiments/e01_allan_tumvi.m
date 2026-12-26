@@ -3,7 +3,8 @@ function summary = e01_allan_tumvi(mode, outRoot, dataRoot)
 %   SUMMARY = e01_allan_tumvi(MODE, OUTROOT, DATAROOT) first runs the noise
 %   reading on simulated rate data with known white noise N and rate random
 %   walk K (several seeds) and writes true against recovered values to
-%   OUTROOT/allan/sim_recovery.csv. It then reads the start of the TUM VI
+%   OUTROOT/allan/sim_recovery.csv, with the largest error of each case in
+%   sim_recovery_summary.csv. It then reads the start of the TUM VI
 %   static recording (BMI160, config/tumvi.json; quick mode 15 min, full
 %   mode 12 h, both after a 10 min warm-up), computes the overlapping Allan
 %   deviation of each axis, reads N, bias instability B and K (NaN where the
@@ -102,6 +103,14 @@ T.N_rel_error = T.recovered_N ./ T.true_N - 1;
 T.K_rel_error = T.recovered_K ./ T.true_K - 1;
 T.K_rel_error(T.true_K == 0) = NaN;
 fuse.util.write_csv(T, fullfile(outDir, 'sim_recovery.csv'));
+g = findgroups(T.case);
+worst = @(x) max(abs(x));
+found = @(x) sum(isfinite(x));
+S = table(unique(T.case), splitapply(worst, T.N_rel_error, g), ...
+          splitapply(worst, T.K_rel_error, g), splitapply(found, T.recovered_K, g), ...
+          splitapply(@numel, T.seed, g), 'VariableNames', {'case', 'max_abs_N_rel_error', ...
+          'max_abs_K_rel_error', 'runs_K_found', 'runs'});
+fuse.util.write_csv(S, fullfile(outDir, 'sim_recovery_summary.csv'));
 end
 
 function plot_allan(outRoot, curves, fits, ref, hours)
