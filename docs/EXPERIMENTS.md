@@ -18,6 +18,10 @@ Code check only. All 36 tests passed and all nine steps ran, including the two T
 
 Stopped before the first step: MATLAB Online (R2026b Update 2) now starts without Java, and the checksum that marks finished steps used Java's MD5. It was replaced by a base-MATLAB checksum; no results were produced.
 
+## Full run (code of commit 7327b28)
+
+Run in MATLAB Online (R2026b) over four sessions on 26 December 2026, resuming from the checkpoint after each finished step; `reports/logs/progress_full.csv` lists every step of every session with its status and time. All 36 tests passed. The studies E01 to E06 ran first; later sessions redid only the steps whose scripts changed (the room study for its animation, the UTIAS study for its figure and the preview). `run_all` reruns a step whenever its code or config changes, and between those sessions only the three scripts that draw the visuals changed, so every file in `reports/` is what commit 7327b28 produces. Commit 1969718 only clears an old skip note before the UTIAS figure is drawn.
+
 ## E01 Allan deviation of a real IMU at rest (TUM VI)
 
 - Script: `experiments/e01_allan_tumvi.m`. Config: `config/tumvi.json`.
@@ -26,7 +30,7 @@ Stopped before the first step: MATLAB Online (R2026b Update 2) now starts withou
 - Implementation check: the median over axes against TUM VI's own Allan values from all 111 h.
 - Metrics: white noise density, bias instability and rate random walk per axis of gyro and accelerometer; sample rate, time-step jitter, temperature range.
 - Outputs: `reports/allan/sim_recovery.csv`, `tumvi_noise.csv`, `tumvi_adev.csv`, `tumvi_reference.csv`, `figures/f01_allan_tumvi.png` (with the fitted white-noise and random-walk lines and TUM VI's values), `reports/design/design_table_measured.csv`.
-- Results: not run yet.
+- Results (full run): the known-truth check recovered the white-noise density within 0.9 % in all 15 simulated runs and the rate random walk in 9 of the 10 runs that had one, within 18 % (`sim_recovery.csv`). On TUM VI (12 h, 199.37 Hz, 30.8 to 33.5 °C) the medians over axes were, against TUM VI's values from all 111 h (`tumvi_reference.csv`): gyro white noise 7.87e-5 rad/s/√Hz (8.0e-5, ratio 0.98), accelerometer white noise 1.33e-3 m/s²/√Hz (1.4e-3, 0.95), gyro rate random walk 1.57e-6 rad/s/√s (2.2e-6, 0.71), accelerometer random walk 3.75e-5 m/s²/√s (8.6e-5, 0.44). White noise agrees within 5 %. The random-walk terms come out lower: they are read at the longest averaging times, where 12 h holds few clusters. From these values the design settings are a complementary time constant of 1.73 s and a Madgwick gain of 0.00096 rad/s (`design_table_measured.csv`).
 
 ## E02 Attitude filters on BROAD
 
@@ -37,7 +41,7 @@ Stopped before the first step: MATLAB Online (R2026b Update 2) now starts withou
 - Methods: gyro only; complementary, Madgwick and attitude EKF with design settings (from the noise of the longest rest phases of the tuning trials) and with settings tuned on the tuning trials; each with 6 axes (no magnetometer) and 9 axes. EKF ablations: no bias state; accelerometer gate. Madgwick ablation: gyro step before the correction (`'predict_first'`), at the tuned gain.
 - Metrics: heading, inclination and total RMSE during movement; mean, median and interquartile range over test trials, per group and subgroup; paired per-trial differences with bootstrap 95 % intervals (2000 resamples, seed 7); EKF NEES in motion and at rest (inclination, and full for 9 axes).
 - Outputs: `reports/attitude/broad_reproduction.csv`, `broad_noise.csv`, `broad_tuning.csv`, `broad_trials.csv`, `broad_summary.csv`, `broad_groups.csv`, `broad_paired.csv`, `figures/f03_broad_trial.png`, `f04_broad_rmse.png`.
-- Results: not run yet.
+- Results (full run, 31 test trials): the benchmark's published Madgwick result was reproduced on all 39 trials, total RMSE 4.951° against 4.959° published (difference −0.007°); with the report's field reference it is 4.960° (`broad_reproduction.csv`). With 6 axes, mean (median) RMSE during movement: gyro only 3.38° (2.21°); complementary 4.80° (1.67°) with design settings and 2.96° (1.08°) tuned; Madgwick 2.08° (1.13°) and 1.34° (0.80°); EKF 4.25° (2.55°) and 2.52° (1.20°) (`broad_summary.csv`). Tuned Madgwick beat the tuned EKF here: the EKF was lower on 4 of 31 trials, median difference 0.54° (bootstrap 95 % interval 0.21° to 0.71°, `broad_paired.csv`). With 9 axes the two are level (median difference 0.04°, interval −0.16° to 0.57°); tuned mean errors are 5.15° (EKF), 4.32° (Madgwick) and 5.90° (complementary). Ablations, 6 axes: EKF without the bias state 2.77°, EKF with the accelerometer gate 2.51°, Madgwick with the gyro step first 1.36°. The 6-axis EKF chose the largest extra accelerometer noise in its grid (10 m/s², flagged at the grid edge in `broad_tuning.csv`); the grid was not widened after the test results were seen. EKF inclination NEES in motion (expected 2; an upper estimate on BROAD, see E06): 55820 with design settings, 4.7 tuned.
 
 ## E03 Attitude filters on the TUM VI rooms (same IMU, handheld motion)
 
@@ -48,14 +52,14 @@ Stopped before the first step: MATLAB Online (R2026b Update 2) now starts withou
 - Methods (6 axes; no magnetometer in the data): gyro only; complementary and Madgwick with design settings from E01's measured noise and with tuned gains; EKF with the measured noise (design), with TUM VI's inflated noise (white x2, random walk x10) and with tuned extra accelerometer noise.
 - Metrics: inclination RMSE and maximum on samples with truth; EKF inclination NEES (expected 2) and the share of samples inside its 95 % band; mean, median and worst over the test rooms.
 - Outputs: `reports/attitude/tumvi_noise_used.csv`, `tumvi_tuning.csv`, `tumvi_rooms.csv`, `tumvi_summary.csv`, `figures/f05_tumvi_room.png`.
-- Results: not run yet.
+- Results (full run, test rooms 3 to 6): tuned on rooms 1 and 2, the choices were a complementary time constant of 50 s, a Madgwick gain of 0.0005 rad/s and 100 m/s² of extra accelerometer noise for the EKF, none at a grid edge (`tumvi_tuning.csv`). Mean (worst) inclination RMSE over the four rooms (`tumvi_summary.csv`): gyro only 0.71° (1.02°); complementary 2.22° (3.00°) with design settings and 0.49° (0.56°) tuned; Madgwick 0.50° (0.56°) and 0.53° (0.67°); EKF 5.01° (6.42°) with the noise measured at rest, 4.97° (6.30°) with TUM VI's inflated noise and 0.44° (0.52°) tuned. The EKF with the noise measured at rest is far overconfident (median inclination NEES 1.05e6 against 2, 0.02 % of samples in the band): noise measured at rest leaves out the motion accelerations a handheld IMU sees, so the filter trusts the accelerometer far too much. The tuned EKF has the lowest error but is far too conservative (median NEES 0.012, 6 % in the band). The same gap shows in the complementary filter: 1.73 s from the measured noise against 50 s tuned. Nothing was retuned on the test rooms.
 
 ## E04 Robot demo run
 
 - Script: `experiments/e04_robot_demo.m`. Config: `config/robot_sim.json`, test seed 1001, with the realistic mismatch (wheel and gyro scale errors, slip) and the filter unchanged. Gyro noise measured (`docs/DECISIONS.md`, D17); the source is a column of `demo_summary.csv`.
 - Metrics: position RMSE of odometry only and of the EKF; final position error.
 - Outputs: `reports/robot/demo_run.csv`, `demo_summary.csv`, `figures/f06_hero_path.png`.
-- Results: not run yet.
+- Results (full run, 300 s, seed 1001, gyro noise from TUM VI): position RMSE 2.81 m for odometry only (final error 4.71 m), 0.82 m for odometry with the gyro (1.39 m) and 0.173 m for the EKF with landmarks (0.170 m) (`demo_summary.csv`).
 
 ## E05 Robot EKF consistency
 
@@ -65,7 +69,7 @@ Stopped before the first step: MATLAB Online (R2026b Update 2) now starts withou
 - Metrics: NEES test (4 states, `docs/DECISIONS.md` D9): mean over run means with its 95 % t-interval, and the share of steps inside the per-step band; share of steps with the true position inside the 95 % ellipse; position and heading RMSE of the EKF and both baselines; RMS error against the filter's RMS sigma.
 - Noise: gyro white noise and bias walk measured (D17), source in `reports/robot/sim_noise.csv`.
 - Outputs: `reports/robot/consistency_cases.csv`, `nees_time.csv`, `nees_grid.csv`, `error_bound.csv`, `sim_noise.csv`, `figures/f07_error_bound.png`, `f08_nees_cases.png`, `f09_nees_grid.png`.
-- Results: not run yet.
+- Results (full run, 50 runs of 300 s per case, `consistency_cases.csv`): with the noise set correctly the mean NEES is 4.04 (95 % interval 3.70 to 4.39) against 4, so the filter is consistent; 97 % of steps lie inside the per-step band and the true position lies inside the 95 % ellipse on 94.8 % of steps. Process variances 4 times too small give 8.27 and 4 times too large give 2.62 (both outside the interval); measurement variances 4 times too small give 10.2. With the realistic mismatch and the filter unchanged the NEES is 475 (overconfident), while the position RMSE stays at 0.166 m against 2.75 m for odometry only.
 
 ## E06 Attitude EKF consistency
 
@@ -74,7 +78,7 @@ Stopped before the first step: MATLAB Online (R2026b Update 2) now starts withou
 - Metrics: NEES test (3 degrees of freedom) with 6 and 9 axes; total orientation RMSE. Figure of the BROAD inclination NEES from E02.
 - Note on BROAD NEES: the optical reference has its own error, which the filter's covariance does not include, so NEES on BROAD is an upper estimate.
 - Outputs: `reports/attitude/sim_nees.csv`, `figures/f10_broad_nees.png`.
-- Results: not run yet.
+- Results (full run, 20 runs of 60 s, `sim_nees.csv`): mean NEES 3.14 (95 % interval 2.40 to 3.88) with 6 axes and 3.23 (2.63 to 3.84) with 9 axes, against 3: consistent in both cases, with 97 % and 88 % of steps inside the per-step band.
 
 ## E07 Robot EKF on the UTIAS recordings
 
@@ -83,4 +87,11 @@ Stopped before the first step: MATLAB Online (R2026b Update 2) now starts withou
 - Note: this dataset has velocity commands instead of measured wheel odometry and no gyro, so the yaw rate comes from the commands and the bias state is not used.
 - Metrics: EKF position and heading RMSE, mean NEES over the three pose states, odometry-only position RMSE, share of landmark measurements that pass the gate.
 - Outputs: `reports/robot/utias_tuning.csv`, `utias_test.csv`.
-- Results: not run yet.
+- Results (full run): tuning on dataset 1 chose process and measurement scales of 1, not at a grid edge (`utias_tuning.csv`). On the 10 test runs (`utias_test.csv`) the EKF's position RMSE has a median of 0.143 m (0.086 m to 0.176 m) and its heading RMSE 4.97° (4.07° to 9.60°), against 3.75 m (1.56 m to 7.38 m) for odometry from the velocity commands alone; 94 % to 99 % of landmark measurements passed the gate. The filter is overconfident on this real data: median mean NEES 39.2 (11.9 to 80.6) against 3. The tuning chose the lowest error, not consistency: on dataset 1 a measurement scale of 16 lowers the mean NEES from 40.2 to 13.4 at 0.174 m instead of 0.161 m.
+
+## E08 Visuals
+
+- Scripts: the animation in `experiments/e03_tumvi_rooms.m`, the robot figure and preview art in `experiments/e07_utias.m`, the preview in `experiments/e08_media.m`.
+- Animation `reports/media/tumvi_attitude.gif` (96 frames, 800 x 498, 2.9 MB, still `tumvi_attitude.png`): the first test room (room 3), the 12 s with the most rotation where truth is present, the EKF with the noise measured at rest beside the tuned EKF, each over the motion-capture orientation, with both inclination errors below. Frames are grabbed from a visible figure window.
+- Robot figure `reports/figures/f11_utias_path.png`: dataset 2, robot 1, first 180 s, odometry only beside the EKF with 95 % ellipses every 5 s, against the motion-capture path and the landmarks.
+- Preview `reports/media/social_preview.png` (1280 x 640): the EKF panel of that figure beside the title and the median EKF position error of the 10 UTIAS test runs (0.14 m) with odometry alone (3.8 m), both read from `utias_test.csv` by the script.

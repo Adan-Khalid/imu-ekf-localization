@@ -1,0 +1,4 @@
+method,pos_rmse_m,final_pos_err_m,seed,duration_s,gyro_noise_source
+odometry only,2.80762806478192,4.70712311274649,1001,300,tumvi
+odometry + gyro,0.819518905178172,1.39124534974636,1001,300,tumvi
+EKF with landmarks,0.172863508661206,0.170182380877751,1001,300,tumvi

@@ -1,0 +1,223 @@
+run_all('full') started 2026-12-26 00:46:31
+[design] running
+                    <strong>quantity</strong>                      <strong>value</strong>        <strong>unit</strong>                 <strong>formula</strong>                                   <strong>note</strong>                    
+    <strong>_________________________________________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>____________________________</strong>    <strong>____________________________________________</strong>
+
+    {'allan_clusters_at_tau_max'            }           9    {'-'    }    {'K = 1 + 1/(2 e^2)'       }    {'relative error of the Allan deviation'   }
+    {'static_log_length'                    }           2    {'h'    }    {'T = K tau_max'           }    {'derived'                                 }
+    {'static_log_samples'                   }     7.2e+05    {'-'    }    {'T fs'                    }    {'derived'                                 }
+    {'complementary_time_constant'          }      1.2278    {'s'    }    {'tau = Na / (g Ng)'       }    {'equal gyro and tilt noise over tau'      }
+    {'complementary_crossover'              }     0.12963    {'Hz'   }    {'fc = 1 / (2 pi tau)'     }    {'derived'                                 }
+    {'complementary_alpha'                  }     0.99192    {'-'    }    {'alpha = tau / (tau + dt)'}    {'first-order discrete blend'              }
+    {'gyro_noise_per_sample'                }        0.07    {'deg/s'}    {'sigma = Ng sqrt(fs)'     }    {'white rate noise sampled at fs'          }
+    {'madgwick_beta'                        }    0.001058    {'rad/s'}    {'beta = sqrt(3/4) sigma'  }    {'Madgwick 2010 report, example code'      }
+    {'gyro_only_drift_white_noise'          }    0.054222    {'deg'  }    {'Ng sqrt(t)'              }    {'angle random walk'                       }
+    {'gyro_only_drift_residual_bias'        }     0.16667    {'deg'  }    {'B t'                     }    {'bias instability left after calibration' }
+    {'gyro_only_drift_turn_on_bias'         }          30    {'deg'  }    {'b0 t'                    }    {'no bias calibration'                     }
+    {'odom_gyro_lateral_error_residual_bias'}      1.0908    {'m'    }    {'v B T^2 / 2'             }    {'gyro heading, calibrated bias'           }
+    {'odom_gyro_lateral_error_turn_on_bias' }      196.35    {'m'    }    {'v b0 T^2 / 2'            }    {'gyro heading, no bias estimate'          }
+    {'odom_heading_error_per_loop'          }         3.6    {'deg'  }    {'s 360'                   }    {'wheel yaw-rate scale error over one loop'}
+    {'nees_band_low_robot'                  }      3.2546    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 4, N = 50'                           }
+    {'nees_band_high_robot'                 }      4.8212    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 4, N = 50'                           }
+    {'nees_band_low_attitude_error'         }      2.3597    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
+    {'nees_band_high_attitude_error'        }       3.716    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
+    {'nees_band_low_attitude_filter'        }      5.0782    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
+    {'nees_band_high_attitude_filter'       }      6.9975    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
+
+[design] PASS in 0.2 s
+[tests] running
+Running TestAllan
+...
+Done TestAllan
+__________
+
+Running TestAtt
+.......
+Done TestAtt
+__________
+
+Running TestData
+....
+Done TestData
+__________
+
+Running TestEval
+..........                     <strong>quantity</strong>                      <strong>value</strong>        <strong>unit</strong>                 <strong>formula</strong>                                   <strong>note</strong>                    
+    <strong>_________________________________________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>____________________________</strong>    <strong>____________________________________________</strong>
+
+    {'allan_clusters_at_tau_max'            }           9    {'-'    }    {'K = 1 + 1/(2 e^2)'       }    {'relative error of the Allan deviation'   }
+    {'static_log_length'                    }           2    {'h'    }    {'T = K tau_max'           }    {'derived'                                 }
+    {'static_log_samples'                   }     7.2e+05    {'-'    }    {'T fs'                    }    {'derived'                                 }
+    {'complementary_time_constant'          }      1.2278    {'s'    }    {'tau = Na / (g Ng)'       }    {'equal gyro and tilt noise over tau'      }
+    {'complementary_crossover'              }     0.12963    {'Hz'   }    {'fc = 1 / (2 pi tau)'     }    {'derived'                                 }
+    {'complementary_alpha'                  }     0.99192    {'-'    }    {'alpha = tau / (tau + dt)'}    {'first-order discrete blend'              }
+    {'gyro_noise_per_sample'                }        0.07    {'deg/s'}    {'sigma = Ng sqrt(fs)'     }    {'white rate noise sampled at fs'          }
+    {'madgwick_beta'                        }    0.001058    {'rad/s'}    {'beta = sqrt(3/4) sigma'  }    {'Madgwick 2010 report, example code'      }
+    {'gyro_only_drift_white_noise'          }    0.054222    {'deg'  }    {'Ng sqrt(t)'              }    {'angle random walk'                       }
+    {'gyro_only_drift_residual_bias'        }     0.16667    {'deg'  }    {'B t'                     }    {'bias instability left after calibration' }
+    {'gyro_only_drift_turn_on_bias'         }          30    {'deg'  }    {'b0 t'                    }    {'no bias calibration'                     }
+    {'odom_gyro_lateral_error_residual_bias'}      1.0908    {'m'    }    {'v B T^2 / 2'             }    {'gyro heading, calibrated bias'           }
+    {'odom_gyro_lateral_error_turn_on_bias' }      196.35    {'m'    }    {'v b0 T^2 / 2'            }    {'gyro heading, no bias estimate'          }
+    {'odom_heading_error_per_loop'          }         3.6    {'deg'  }    {'s 360'                   }    {'wheel yaw-rate scale error over one loop'}
+    {'nees_band_low_robot'                  }      3.2546    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 4, N = 50'                           }
+    {'nees_band_high_robot'                 }      4.8212    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 4, N = 50'                           }
+    {'nees_band_low_attitude_error'         }      2.3597    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
+    {'nees_band_high_attitude_error'        }       3.716    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
+    {'nees_band_low_attitude_filter'        }      5.0782    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
+    {'nees_band_high_attitude_filter'       }      6.9975    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
+
+.
+Done TestEval
+__________
+
+Running TestQuat
+......
+Done TestQuat
+__________
+
+Running TestRobot
+.....
+Done TestRobot
+__________
+
+[tests] PASS in 4.8 s
+[allan] running
+                    <strong>quantity</strong>                       <strong>value</strong>         <strong>unit</strong>                 <strong>formula</strong>                                   <strong>note</strong>                    
+    <strong>_________________________________________</strong>    <strong>__________</strong>    <strong>_________</strong>    <strong>____________________________</strong>    <strong>____________________________________________</strong>
+
+    {'allan_clusters_at_tau_max'            }             9    {'-'    }    {'K = 1 + 1/(2 e^2)'       }    {'relative error of the Allan deviation'   }
+    {'static_log_length'                    }             2    {'h'    }    {'T = K tau_max'           }    {'derived'                                 }
+    {'static_log_samples'                   }    1.4355e+06    {'-'    }    {'T fs'                    }    {'derived'                                 }
+    {'complementary_time_constant'          }        1.7261    {'s'    }    {'tau = Na / (g Ng)'       }    {'equal gyro and tilt noise over tau'      }
+    {'complementary_crossover'              }      0.092204    {'Hz'   }    {'fc = 1 / (2 pi tau)'     }    {'derived'                                 }
+    {'complementary_alpha'                  }        0.9971    {'-'    }    {'alpha = tau / (tau + dt)'}    {'first-order discrete blend'              }
+    {'gyro_noise_per_sample'                }       0.06367    {'deg/s'}    {'sigma = Ng sqrt(fs)'     }    {'white rate noise sampled at fs'          }
+    {'madgwick_beta'                        }    0.00096238    {'rad/s'}    {'beta = sqrt(3/4) sigma'  }    {'Madgwick 2010 report, example code'      }
+    {'gyro_only_drift_white_noise'          }      0.034928    {'deg'  }    {'Ng sqrt(t)'              }    {'angle random walk'                       }
+    {'gyro_only_drift_residual_bias'        }       0.10454    {'deg'  }    {'B t'                     }    {'bias instability left after calibration' }
+    {'gyro_only_drift_turn_on_bias'         }            30    {'deg'  }    {'b0 t'                    }    {'no bias calibration'                     }
+    {'odom_gyro_lateral_error_residual_bias'}       0.68424    {'m'    }    {'v B T^2 / 2'             }    {'gyro heading, calibrated bias'           }
+    {'odom_gyro_lateral_error_turn_on_bias' }        196.35    {'m'    }    {'v b0 T^2 / 2'            }    {'gyro heading, no bias estimate'          }
+    {'odom_heading_error_per_loop'          }           3.6    {'deg'  }    {'s 360'                   }    {'wheel yaw-rate scale error over one loop'}
+    {'nees_band_low_robot'                  }        3.2546    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 4, N = 50'                           }
+    {'nees_band_high_robot'                 }        4.8212    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 4, N = 50'                           }
+    {'nees_band_low_attitude_error'         }        2.3597    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
+    {'nees_band_high_attitude_error'        }         3.716    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
+    {'nees_band_low_attitude_filter'        }        5.0782    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
+    {'nees_band_high_attitude_filter'       }        6.9975    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
+
+[allan] PASS in 133.2 s
+[broad] running
+[broad] PASS in 738.3 s
+run_all('full') started 2026-12-26 01:39:41
+[design] skipped, unchanged since its last run
+[tests] skipped, unchanged since its last run
+[allan] skipped, unchanged since its last run
+[broad] skipped, unchanged since its last run
+[tumvi_rooms] running
+run_all('full') started 2026-12-26 01:50:19
+[design] skipped, unchanged since its last run
+[tests] skipped, unchanged since its last run
+[allan] skipped, unchanged since its last run
+[broad] skipped, unchanged since its last run
+[tumvi_rooms] running
+[tumvi_rooms] PASS in 36.4 s
+[robot_demo] running
+[robot_demo] PASS in 9.1 s
+[consistency] running
+[consistency] PASS in 114.4 s
+[attitude_nees] running
+[attitude_nees] PASS in 37.3 s
+[utias] running
+[utias] PASS in 96.6 s
+[media] running
+[media] FAILED: Error using exportgraphics
+The value of 'resolution' is invalid. Specify the resolution as an integer value greater than 0.
+
+Error in e08_media (line 49)
+    exportgraphics(f, file, 'Resolution', res);
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_all>@()e08_media(outRoot) (line 78)
+              fullfile(outRoot, 'media', 'utias_art.png')}, @() e08_media(outRoot)
+                                                                ^^^^^^^^^^^^^^^^^^
+Error in run_all (line 97)
+        result = steps{i, 3}();
+                 ^^^^^^^^^^^^^
+[media] FAIL in 26.3 s
+run_all('full') started 2026-12-26 03:56:49
+[design] skipped, unchanged since its last run
+[tests] skipped, unchanged since its last run
+[allan] skipped, unchanged since its last run
+[broad] skipped, unchanged since its last run
+[tumvi_rooms] running
+run_all('full') started 2026-12-26 04:11:10
+[design] skipped, unchanged since its last run
+[tests] skipped, unchanged since its last run
+[allan] skipped, unchanged since its last run
+[broad] skipped, unchanged since its last run
+[tumvi_rooms] running
+  GIF frame 24 of 96
+  GIF frame 48 of 96
+  GIF frame 72 of 96
+  GIF frame 96 of 96
+[tumvi_rooms] PASS in 104.1 s
+[robot_demo] skipped, unchanged since its last run
+[consistency] skipped, unchanged since its last run
+[attitude_nees] skipped, unchanged since its last run
+[utias] running
+[utias] PASS in 82.0 s
+[media] running
+[media] PASS in 8.5 s
+          <strong>step</strong>                <strong>status</strong>         <strong>seconds</strong>     <strong>message</strong>  
+    <strong>_________________</strong>    <strong>________________</strong>    <strong>_______</strong>    <strong>__________</strong>
+
+    {'design'       }    {'done earlier'}         0     {0×0 char}
+    {'tests'        }    {'done earlier'}         0     {0×0 char}
+    {'allan'        }    {'done earlier'}         0     {0×0 char}
+    {'broad'        }    {'done earlier'}         0     {0×0 char}
+    {'tumvi_rooms'  }    {'PASS'        }    104.06     {0×0 char}
+    {'robot_demo'   }    {'done earlier'}         0     {0×0 char}
+    {'consistency'  }    {'done earlier'}         0     {0×0 char}
+    {'attitude_nees'}    {'done earlier'}         0     {0×0 char}
+    {'utias'        }    {'PASS'        }    82.042     {0×0 char}
+    {'media'        }    {'PASS'        }    8.5013     {0×0 char}
+
+run_all('full'): PASS
+run_all('full') started 2026-12-26 04:21:23
+[design] skipped, unchanged since its last run
+[tests] skipped, unchanged since its last run
+[allan] skipped, unchanged since its last run
+[broad] skipped, unchanged since its last run
+[tumvi_rooms] skipped, unchanged since its last run
+[robot_demo] skipped, unchanged since its last run
+[consistency] skipped, unchanged since its last run
+[attitude_nees] skipped, unchanged since its last run
+[utias] running
+[utias] PASS in 66.8 s
+run_all('full') started 2026-12-26 14:49:28
+[design] skipped, unchanged since its last run
+[tests] skipped, unchanged since its last run
+[allan] skipped, unchanged since its last run
+[broad] skipped, unchanged since its last run
+[tumvi_rooms] skipped, unchanged since its last run
+[robot_demo] skipped, unchanged since its last run
+[consistency] skipped, unchanged since its last run
+[attitude_nees] skipped, unchanged since its last run
+[utias] running
+[utias] PASS in 140.6 s
+[media] running
+[media] PASS in 8.7 s
+          <strong>step</strong>                <strong>status</strong>         <strong>seconds</strong>     <strong>message</strong>  
+    <strong>_________________</strong>    <strong>________________</strong>    <strong>_______</strong>    <strong>__________</strong>
+
+    {'design'       }    {'done earlier'}         0     {0×0 char}
+    {'tests'        }    {'done earlier'}         0     {0×0 char}
+    {'allan'        }    {'done earlier'}         0     {0×0 char}
+    {'broad'        }    {'done earlier'}         0     {0×0 char}
+    {'tumvi_rooms'  }    {'done earlier'}         0     {0×0 char}
+    {'robot_demo'   }    {'done earlier'}         0     {0×0 char}
+    {'consistency'  }    {'done earlier'}         0     {0×0 char}
+    {'attitude_nees'}    {'done earlier'}         0     {0×0 char}
+    {'utias'        }    {'PASS'        }    140.55     {0×0 char}
+    {'media'        }    {'PASS'        }    8.7358     {0×0 char}
+
