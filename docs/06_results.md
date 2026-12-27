@@ -38,7 +38,7 @@ Per room: `reports/attitude/tumvi_rooms.csv`. The animation `reports/media/tumvi
 
 ## 6.3 Attitude on BROAD
 
-Reproduction of the published Madgwick result (all 39 trials, gain 0.12, the benchmark's own start): 4.951° total RMSE against 4.959° published; with the report's form of the magnetometer term 4.960° (`reports/attitude/broad_reproduction.csv`).
+Reproduction of the published Madgwick result (all 39 trials, gain 0.12, the benchmark's own start): 4.959° total RMSE against 4.959° published; with the report's form of the magnetometer term 4.966° (`reports/attitude/broad_reproduction.csv`).
 
 <p align="center"><img src="../reports/figures/f03_broad_trial.png" alt="Inclination error over time on BROAD trial 21 for gyro only, complementary, Madgwick and the EKF with tuned settings" width="760"></p>
 
@@ -48,25 +48,25 @@ Reproduction of the published Madgwick result (all 39 trials, gain 0.12, the ben
 
 | Method | Axes | Setting | Mean | Median | Interquartile range | Median NEES in motion (expected 2) |
 | --- | --- | --- | --- | --- | --- | --- |
-| complementary | 6 | from the noise at rest | 4.80° | 1.67° | 0.94° to 4.80° |  |
-| complementary | 6 | tuned | 2.96° | 1.08° | 0.71° to 3.18° |  |
-| complementary | 9 | from the noise at rest | 11.01° | 5.38° | 2.34° to 15.00° |  |
-| complementary | 9 | tuned | 5.90° | 3.98° | 1.77° to 8.07° |  |
+| complementary | 6 | from the noise at rest | 4.81° | 1.67° | 0.94° to 4.82° |  |
+| complementary | 6 | tuned | 2.97° | 1.08° | 0.71° to 3.20° |  |
+| complementary | 9 | from the noise at rest | 11.02° | 5.38° | 2.34° to 15.04° |  |
+| complementary | 9 | tuned | 5.91° | 3.98° | 1.77° to 8.08° |  |
 | EKF | 6 | tuned, accelerometer gate | 2.51° | 1.30° | 0.94° to 3.31° | 3.68 |
-| EKF | 6 | from the noise at rest | 4.25° | 2.55° | 1.57° to 6.32° | 5.58e4 |
-| EKF | 6 | tuned, no bias state | 2.77° | 1.67° | 1.08° to 3.12° | 27.3 |
-| EKF | 6 | tuned | 2.52° | 1.20° | 0.81° to 3.20° | 4.7 |
-| EKF | 9 | tuned, accelerometer gate | 4.93° | 3.92° | 1.91° to 6.89° | 3.13e3 |
-| EKF | 9 | from the noise at rest | 28.82° | 14.30° | 3.25° to 49.52° | 2.25e4 |
-| EKF | 9 | tuned, no bias state | 4.40° | 2.38° | 1.67° to 7.87° | 3.14e3 |
-| EKF | 9 | tuned | 5.15° | 3.89° | 1.74° to 7.08° | 2.55e3 |
-| gyro only | 6 |  | 3.38° | 2.21° | 1.47° to 4.37° |  |
+| EKF | 6 | from the noise at rest | 4.26° | 2.55° | 1.57° to 6.36° | 5.58e4 |
+| EKF | 6 | tuned, no bias state | 2.78° | 1.67° | 1.08° to 3.12° | 27.3 |
+| EKF | 6 | tuned | 2.53° | 1.20° | 0.81° to 3.20° | 4.7 |
+| EKF | 9 | tuned, accelerometer gate | 4.94° | 3.93° | 1.91° to 6.89° | 3.13e3 |
+| EKF | 9 | from the noise at rest | 28.88° | 14.30° | 3.25° to 49.55° | 2.25e4 |
+| EKF | 9 | tuned, no bias state | 4.41° | 2.38° | 1.67° to 7.87° | 3.14e3 |
+| EKF | 9 | tuned | 5.16° | 3.89° | 1.74° to 7.13° | 2.55e3 |
+| gyro only | 6 |  | 3.39° | 2.21° | 1.47° to 4.39° |  |
 | Madgwick | 6 | from the noise at rest | 2.08° | 1.13° | 0.72° to 2.10° |  |
 | Madgwick | 6 | tuned, gyro step first | 1.36° | 0.79° | 0.55° to 1.29° |  |
 | Madgwick | 6 | tuned | 1.34° | 0.80° | 0.55° to 1.29° |  |
-| Madgwick | 9 | from the noise at rest | 6.56° | 4.16° | 2.03° to 8.52° |  |
-| Madgwick | 9 | tuned, gyro step first | 4.34° | 2.78° | 1.38° to 6.82° |  |
-| Madgwick | 9 | tuned | 4.32° | 2.57° | 1.33° to 6.80° |  |
+| Madgwick | 9 | from the noise at rest | 6.57° | 4.16° | 2.03° to 8.52° |  |
+| Madgwick | 9 | tuned, gyro step first | 4.35° | 2.78° | 1.38° to 6.82° |  |
+| Madgwick | 9 | tuned | 4.33° | 2.57° | 1.33° to 6.80° |  |
 
 Paired differences per trial, tuned settings (first minus second; bootstrap 95 % interval, 2000 resamples; `reports/attitude/broad_paired.csv`):
 
@@ -85,13 +85,13 @@ Median inclination RMSE per kind of trial, 6 axes, tuned settings (`reports/atti
 
 | Group | Kind | Trials | Gyro only | Complementary | Madgwick | EKF |
 | --- | --- | --- | --- | --- | --- | --- |
-| undisturbed | combined | 5 | 1.92° | 2.17° | 1.01° | 1.98° |
+| undisturbed | combined | 5 | 1.92° | 2.17° | 1.01° | 1.99° |
 | undisturbed | rotation | 5 | 2.21° | 0.70° | 0.47° | 0.90° |
 | undisturbed | translation | 5 | 3.61° | 0.90° | 0.88° | 0.73° |
 | disturbed | attached magnet | 5 | 1.03° | 1.00° | 0.64° | 1.05° |
 | disturbed | mixed | 1 | 5.06° | 3.94° | 1.04° | 2.37° |
-| disturbed | office | 2 | 4.97° | 1.40° | 0.91° | 1.56° |
-| disturbed | stationary magnet | 4 | 7.16° | 5.53° | 3.20° | 6.09° |
+| disturbed | office | 2 | 4.98° | 1.40° | 0.91° | 1.57° |
+| disturbed | stationary magnet | 4 | 7.19° | 5.55° | 3.20° | 6.11° |
 | disturbed | tapping | 2 | 1.39° | 0.69° | 0.66° | 0.83° |
 | disturbed | vibration | 2 | 1.63° | 1.15° | 0.59° | 1.30° |
 

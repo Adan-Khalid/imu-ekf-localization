@@ -68,7 +68,7 @@ The equations are in [docs/01_theory.md](docs/01_theory.md), the settings comput
 ## Keeping the comparison fair
 
 - BROAD trials 01, 04, 06, 08, 10, 13, 15 and 17 tune, the other 31 are test only (checked in the code); TUM VI rooms 1 and 2 tune, rooms 3 to 6 are test only; UTIAS dataset 1 tunes, datasets 2 and 3 are test only. Each setting is the one with the lowest error on the tuning data, and the tuning tables flag a choice at the edge of its grid.
-- Before scoring my own filters I reproduced BROAD's published Madgwick result with its own start and gain: 4.951° total RMSE over all 39 trials against 4.959° published (`reports/attitude/broad_reproduction.csv`).
+- Before scoring my own filters I reproduced BROAD's published Madgwick result with its own start and gain: 4.959° total RMSE over all 39 trials, the same as the published 4.959° to within 0.0001° (`reports/attitude/broad_reproduction.csv`).
 - Unit tests check each block against a known answer first: the Allan reading on simulated noise (white noise within 0.9 % in all 15 runs), every filter on noise-free motion, the Jacobians against finite differences, and the NEES test on an exact linear filter.
 - Results come with their spread: paired per-trial differences with bootstrap intervals on BROAD, the range over the 10 UTIAS runs, 50 runs per simulated case.
 - Two differences remain. Only the EKF has a gyro bias state, and the UTIAS robots have no IMU and log velocity commands instead of wheel odometry, so the real-robot check tests the landmark update, not the IMU part.
@@ -106,9 +106,9 @@ The equations are in [docs/01_theory.md](docs/01_theory.md), the settings comput
 | --- | --- | --- | --- | --- | --- | --- |
 | TUM VI rooms 3 to 6, settings from the measured noise | mean (worst room) | 0.71° (1.02°) | 2.22° (3.00°) | 0.50° (0.56°) | 5.01° (6.42°) | `reports/attitude/tumvi_summary.csv` |
 | TUM VI rooms 3 to 6, tuned on rooms 1 and 2 | mean (worst room) | 0.71° (1.02°) | 0.49° (0.56°) | 0.53° (0.67°) | **0.44°** (0.52°) | same |
-| BROAD, 31 trials, 6 axes, settings from the noise | mean (median) | 3.38° (2.21°) | 4.80° (1.67°) | 2.08° (1.13°) | 4.25° (2.55°) | `reports/attitude/broad_summary.csv` |
-| BROAD, 31 trials, 6 axes, tuned | mean (median) | 3.38° (2.21°) | 2.96° (1.08°) | **1.34°** (0.80°) | 2.52° (1.20°) | same |
-| BROAD, 31 trials, 9 axes, tuned, total error | mean (median) | | 5.90° (3.98°) | **4.32°** (2.57°) | 5.15° (3.89°) | same |
+| BROAD, 31 trials, 6 axes, settings from the noise | mean (median) | 3.39° (2.21°) | 4.81° (1.67°) | 2.08° (1.13°) | 4.26° (2.55°) | `reports/attitude/broad_summary.csv` |
+| BROAD, 31 trials, 6 axes, tuned | mean (median) | 3.39° (2.21°) | 2.97° (1.08°) | **1.34°** (0.80°) | 2.53° (1.20°) | same |
+| BROAD, 31 trials, 9 axes, tuned, total error | mean (median) | | 5.91° (3.98°) | **4.33°** (2.57°) | 5.16° (3.89°) | same |
 | Simulated robot, 300 s, seed 1001 | position RMSE | 2.81 m (0.82 m with the gyro) | | | **0.173 m** | `reports/robot/demo_summary.csv` |
 | UTIAS datasets 2 and 3, 10 runs | median position RMSE (range) | 3.75 m (1.56 to 7.38 m) | | | **0.143 m** (0.086 to 0.176 m) | `reports/robot/utias_summary.csv` |
 
@@ -127,7 +127,7 @@ The equations are in [docs/01_theory.md](docs/01_theory.md), the settings comput
 | BROAD, tuned EKF with 6 axes, in motion | 2 | median 4.7 | upper estimate: the optical truth's own error is not in the filter | `reports/attitude/broad_summary.csv` |
 | UTIAS robots, tuned EKF | 3 | median 39.2 (range 11.9 to 80.6) | overconfident | `reports/robot/utias_summary.csv` |
 
-**Ablations** (BROAD, 6 axes, mean inclination RMSE): the EKF without its bias state 2.77° and with an accelerometer gate 2.51°, against 2.52° tuned; Madgwick with the gyro step first 1.36°, against 1.34°.
+**Ablations** (BROAD, 6 axes, mean inclination RMSE): the EKF without its bias state 2.78° and with an accelerometer gate 2.51°, against 2.53° tuned; Madgwick with the gyro step first 1.36°, against 1.34°.
 
 **Weak cases:** Madgwick beats the EKF on BROAD with 6 axes. The 6-axis BROAD EKF chose the largest extra accelerometer noise in its grid (10 m/s²), and the grid was not widened after the test results were seen. The UTIAS tuning picks the lowest error, not consistency: on dataset 1, measurement variances 16 times larger lower the mean NEES from 40.2 to 13.4 at 0.174 m instead of 0.161 m (`reports/robot/utias_tuning.csv`).
 
@@ -137,7 +137,7 @@ All tables and figures: [docs/06_results.md](docs/06_results.md). Every run, its
 
 - The first plan was a static log and rotation tests on my phone. Before any result I switched to TUM VI: its 111 h static recording and its room sequences with motion capture come from the same BMI160, so the noise and the motion belong to one sensor and anyone can rerun the study ([D2](docs/DECISIONS.md)).
 - Short smoke runs (BROAD trials 01, 02 and 24, first 120 s; TUM VI rooms 1 and 3, first 60 s; one robot of UTIAS dataset 1) checked the code before the full run. Several tuned values sat at the end of their grid on the tuning data, so the grids were widened. Those smoke runs also scored short pieces of test trials 02 and 24 and of test room 3.
-- I found a scoring bug while writing this page. Where the motion-capture truth has gaps, the attitude scoring counted the error as zero: MATLAB's `min(NaN, 1)` returns 1, and `acos(1)` is 0. This made the BROAD errors slightly too low; the TUM VI scoring already skipped those samples. It is fixed, a test covers it, and every number here comes from the run after the fix.
+- I found a scoring bug while writing this page. Where the motion-capture truth has gaps, the attitude scoring counted the error as zero: MATLAB's `min(NaN, 1)` returns 1, and `acos(1)` is 0. This made the BROAD errors slightly too low; the TUM VI scoring already skipped those samples. It is fixed, a test covers it, and every number here comes from the run after the fix. The fix also closed the small gap that was left in the BROAD reproduction.
 
 ## Quickstart
 
@@ -146,7 +146,7 @@ Tested in MATLAB R2026b (MATLAB Online). Base MATLAB only, no toolbox. The run d
 ```matlab
 % in MATLAB, from the repository folder
 run_all('quick')   % a few minutes: short pieces of every dataset, all tests, figures in reports/quick
-run_all('full')    % everything, into reports/: about 22 minutes in MATLAB Online, most of it downloads and BROAD
+run_all('full')    % everything, into reports/: about 26 minutes in MATLAB Online, most of it downloads and BROAD
 ```
 
 Both end with `RUN CHECK: PASS` or `RUN CHECK: FAIL` (also in `reports/logs/run_check_<mode>.txt`): every step finished, every test passed, every table and picture this page uses exists, and no step left a skip note. `run_all` is resumable: each finished step leaves a marker and is skipped next time unless its code, config or inputs changed. The tests alone:

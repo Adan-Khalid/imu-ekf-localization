@@ -1,7 +1,7 @@
-run_all('full') started 2026-12-26 00:46:31
+run_all('full') started 2026-12-27 01:44:39
 [design] running
-                    <strong>quantity</strong>                      <strong>value</strong>        <strong>unit</strong>                 <strong>formula</strong>                                   <strong>note</strong>                    
-    <strong>_________________________________________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>____________________________</strong>    <strong>____________________________________________</strong>
+                    quantity                      value        unit                 formula                                   note                    
+    _________________________________________    ________    _________    ____________________________    ____________________________________________
 
     {'allan_clusters_at_tau_max'            }           9    {'-'    }    {'K = 1 + 1/(2 e^2)'       }    {'relative error of the Allan deviation'   }
     {'static_log_length'                    }           2    {'h'    }    {'T = K tau_max'           }    {'derived'                                 }
@@ -23,7 +23,6 @@ run_all('full') started 2026-12-26 00:46:31
     {'nees_band_high_attitude_error'        }       3.716    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
     {'nees_band_low_attitude_filter'        }      5.0782    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
     {'nees_band_high_attitude_filter'       }      6.9975    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
-
 [design] PASS in 0.2 s
 [tests] running
 Running TestAllan
@@ -42,8 +41,8 @@ Done TestData
 __________
 
 Running TestEval
-..........                     <strong>quantity</strong>                      <strong>value</strong>        <strong>unit</strong>                 <strong>formula</strong>                                   <strong>note</strong>                    
-    <strong>_________________________________________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>____________________________</strong>    <strong>____________________________________________</strong>
+.......... .                    quantity                      value        unit                 formula                                   note                    
+    _________________________________________    ________    _________    ____________________________    ____________________________________________
 
     {'allan_clusters_at_tau_max'            }           9    {'-'    }    {'K = 1 + 1/(2 e^2)'       }    {'relative error of the Allan deviation'   }
     {'static_log_length'                    }           2    {'h'    }    {'T = K tau_max'           }    {'derived'                                 }
@@ -65,7 +64,6 @@ Running TestEval
     {'nees_band_high_attitude_error'        }       3.716    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
     {'nees_band_low_attitude_filter'        }      5.0782    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
     {'nees_band_high_attitude_filter'       }      6.9975    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
-
 .
 Done TestEval
 __________
@@ -80,10 +78,10 @@ Running TestRobot
 Done TestRobot
 __________
 
-[tests] PASS in 4.8 s
+[tests] PASS in 4.6 s
 [allan] running
-                    <strong>quantity</strong>                       <strong>value</strong>         <strong>unit</strong>                 <strong>formula</strong>                                   <strong>note</strong>                    
-    <strong>_________________________________________</strong>    <strong>__________</strong>    <strong>_________</strong>    <strong>____________________________</strong>    <strong>____________________________________________</strong>
+                    quantity                       value         unit                 formula                                   note                    
+    _________________________________________    __________    _________    ____________________________    ____________________________________________
 
     {'allan_clusters_at_tau_max'            }             9    {'-'    }    {'K = 1 + 1/(2 e^2)'       }    {'relative error of the Allan deviation'   }
     {'static_log_length'                    }             2    {'h'    }    {'T = K tau_max'           }    {'derived'                                 }
@@ -105,52 +103,10 @@ __________
     {'nees_band_high_attitude_error'        }         3.716    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 3, N = 50'                           }
     {'nees_band_low_attitude_filter'        }        5.0782    {'-'    }    {'chi2((1-p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
     {'nees_band_high_attitude_filter'       }        6.9975    {'-'    }    {'chi2((1+p)/2, nN) / N'   }    {'n = 6, N = 50'                           }
-
-[allan] PASS in 133.2 s
+[allan] PASS in 134.5 s
 [broad] running
-[broad] PASS in 738.3 s
-run_all('full') started 2026-12-26 01:39:41
-[design] skipped, unchanged since its last run
-[tests] skipped, unchanged since its last run
-[allan] skipped, unchanged since its last run
-[broad] skipped, unchanged since its last run
-[tumvi_rooms] running
-run_all('full') started 2026-12-26 01:50:19
-[design] skipped, unchanged since its last run
-[tests] skipped, unchanged since its last run
-[allan] skipped, unchanged since its last run
-[broad] skipped, unchanged since its last run
-[tumvi_rooms] running
-[tumvi_rooms] PASS in 36.4 s
-[robot_demo] running
-[robot_demo] PASS in 9.1 s
-[consistency] running
-[consistency] PASS in 114.4 s
-[attitude_nees] running
-[attitude_nees] PASS in 37.3 s
-[utias] running
-[utias] PASS in 96.6 s
-[media] running
-[media] FAILED: Error using exportgraphics
-The value of 'resolution' is invalid. Specify the resolution as an integer value greater than 0.
-
-Error in e08_media (line 49)
-    exportgraphics(f, file, 'Resolution', res);
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Error in run_all>@()e08_media(outRoot) (line 78)
-              fullfile(outRoot, 'media', 'utias_art.png')}, @() e08_media(outRoot)
-                                                                ^^^^^^^^^^^^^^^^^^
-Error in run_all (line 97)
-        result = steps{i, 3}();
-                 ^^^^^^^^^^^^^
-[media] FAIL in 26.3 s
-run_all('full') started 2026-12-26 03:56:49
-[design] skipped, unchanged since its last run
-[tests] skipped, unchanged since its last run
-[allan] skipped, unchanged since its last run
-[broad] skipped, unchanged since its last run
-[tumvi_rooms] running
-run_all('full') started 2026-12-26 04:11:10
+[broad] PASS in 817.1 s
+run_all('full') started 2026-12-27 02:22:19
 [design] skipped, unchanged since its last run
 [tests] skipped, unchanged since its last run
 [allan] skipped, unchanged since its last run
@@ -160,64 +116,28 @@ run_all('full') started 2026-12-26 04:11:10
   GIF frame 48 of 96
   GIF frame 72 of 96
   GIF frame 96 of 96
-[tumvi_rooms] PASS in 104.1 s
-[robot_demo] skipped, unchanged since its last run
-[consistency] skipped, unchanged since its last run
-[attitude_nees] skipped, unchanged since its last run
+[tumvi_rooms] PASS in 312.0 s
+[robot_demo] running
+[robot_demo] PASS in 5.2 s
+[consistency] running
+[consistency] PASS in 122.3 s
+[attitude_nees] running
+[attitude_nees] PASS in 13.0 s
 [utias] running
-[utias] PASS in 82.0 s
+[utias] PASS in 117.9 s
 [media] running
-[media] PASS in 8.5 s
-          <strong>step</strong>                <strong>status</strong>         <strong>seconds</strong>     <strong>message</strong>  
-    <strong>_________________</strong>    <strong>________________</strong>    <strong>_______</strong>    <strong>__________</strong>
+[media] PASS in 39.7 s
+          step                status         seconds     message  
+    _________________    ________________    _______    __________
 
     {'design'       }    {'done earlier'}         0     {0×0 char}
     {'tests'        }    {'done earlier'}         0     {0×0 char}
     {'allan'        }    {'done earlier'}         0     {0×0 char}
     {'broad'        }    {'done earlier'}         0     {0×0 char}
-    {'tumvi_rooms'  }    {'PASS'        }    104.06     {0×0 char}
-    {'robot_demo'   }    {'done earlier'}         0     {0×0 char}
-    {'consistency'  }    {'done earlier'}         0     {0×0 char}
-    {'attitude_nees'}    {'done earlier'}         0     {0×0 char}
-    {'utias'        }    {'PASS'        }    82.042     {0×0 char}
-    {'media'        }    {'PASS'        }    8.5013     {0×0 char}
-
-run_all('full'): PASS
-run_all('full') started 2026-12-26 04:21:23
-[design] skipped, unchanged since its last run
-[tests] skipped, unchanged since its last run
-[allan] skipped, unchanged since its last run
-[broad] skipped, unchanged since its last run
-[tumvi_rooms] skipped, unchanged since its last run
-[robot_demo] skipped, unchanged since its last run
-[consistency] skipped, unchanged since its last run
-[attitude_nees] skipped, unchanged since its last run
-[utias] running
-[utias] PASS in 66.8 s
-run_all('full') started 2026-12-26 14:49:28
-[design] skipped, unchanged since its last run
-[tests] skipped, unchanged since its last run
-[allan] skipped, unchanged since its last run
-[broad] skipped, unchanged since its last run
-[tumvi_rooms] skipped, unchanged since its last run
-[robot_demo] skipped, unchanged since its last run
-[consistency] skipped, unchanged since its last run
-[attitude_nees] skipped, unchanged since its last run
-[utias] running
-[utias] PASS in 140.6 s
-[media] running
-[media] PASS in 8.7 s
-          <strong>step</strong>                <strong>status</strong>         <strong>seconds</strong>     <strong>message</strong>  
-    <strong>_________________</strong>    <strong>________________</strong>    <strong>_______</strong>    <strong>__________</strong>
-
-    {'design'       }    {'done earlier'}         0     {0×0 char}
-    {'tests'        }    {'done earlier'}         0     {0×0 char}
-    {'allan'        }    {'done earlier'}         0     {0×0 char}
-    {'broad'        }    {'done earlier'}         0     {0×0 char}
-    {'tumvi_rooms'  }    {'done earlier'}         0     {0×0 char}
-    {'robot_demo'   }    {'done earlier'}         0     {0×0 char}
-    {'consistency'  }    {'done earlier'}         0     {0×0 char}
-    {'attitude_nees'}    {'done earlier'}         0     {0×0 char}
-    {'utias'        }    {'PASS'        }    140.55     {0×0 char}
-    {'media'        }    {'PASS'        }    8.7358     {0×0 char}
-
+    {'tumvi_rooms'  }    {'PASS'        }    311.96     {0×0 char}
+    {'robot_demo'   }    {'PASS'        }    5.2217     {0×0 char}
+    {'consistency'  }    {'PASS'        }    122.28     {0×0 char}
+    {'attitude_nees'}    {'PASS'        }    12.952     {0×0 char}
+    {'utias'        }    {'PASS'        }    117.95     {0×0 char}
+    {'media'        }    {'PASS'        }    39.673     {0×0 char}
+RUN CHECK: PASS
