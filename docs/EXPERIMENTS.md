@@ -2,33 +2,33 @@
 
 Each study is a function in `experiments/` that `run_all.m` calls with the mode (`quick` or `full`) and the output folder. Results of a full run go to `reports/`; quick runs go to `reports/quick/` and are never quoted. Every entry below lists its config, seeds and metrics, then its results once a full run has produced them.
 
-## Quick run 1 (bundle 1, commit 031dbef)
+## Quick run 1 (bundle 1, commit ce282e7)
 
 Code check only; quick numbers are never quoted. 30 of 32 tests passed. The two failures were Madgwick tests whose tolerance ignored the report's update order (see `docs/01_theory.md`, Madgwick filter); the tests now bound that lag, and a `'predict_first'` ablation was added. The 40 s BROAD crops held no motion on two trials, so the quick crop is now 120 s. Tuned values at the edge of their grid led to wider grids (complementary up to 100 s, EKF extra accelerometer noise up to 10 m/s^2, UTIAS process scale up to 256 and measurement scale up to 64) and an edge flag in the tuning tables.
 
-## Quick run 2 (bundle 2, commit 4f54e5d)
+## Quick run 2 (bundle 2, commit 6a324d1)
 
 Code check only. All 32 tests passed and every study ran (the two studies on own phone recordings skipped without logs; they were later replaced by TUM VI data, D2). The BROAD quick metrics are defined on every trial now. Only one tuned value sat at a grid end: the 9-axis EKF chose no extra accelerometer noise, which is the natural lower bound of that setting, so the edge flag now ignores a zero first value. Points for the full run: the UTIAS filter at its lowest-error setting gave a mean NEES well below 3 on the quick crop (conservative), and the 6-axis attitude NEES test needs its 20 runs before it can say anything.
 
-## Quick run 3 (bundle 3, commit a8d2589)
+## Quick run 3 (bundle 3, commit 4516a08)
 
 Code check only. All 36 tests passed and all nine steps ran, including the two TUM VI studies: the byte-range downloads worked in MATLAB Online, the white-noise readings from 15 min of the static recording were already close to TUM VI's values from all 111 h, and the room tails held the IMU and truth files. On the one quick tuning room every tuned gain sat at the end of its grid, on the side that trusts the gyro, so the TUM VI grids were widened to end close to gyro only.
 
-## First full run attempt (commit 39b3f5c)
+## First full run attempt (commit 75d30f4)
 
 Stopped before the first step: MATLAB Online (R2026b Update 2) now starts without Java, and the checksum that marks finished steps used Java's MD5. It was replaced by a base-MATLAB checksum; no results were produced.
 
-## First full run (code of commit 7327b28)
+## First full run (code of commit 9255134)
 
-Run in MATLAB Online (R2026b) over four sessions on 26 December 2026, resuming from the checkpoint after each finished step; `reports/logs/progress_full.csv` lists every step of every session with its status and time. All 36 tests passed. The studies E01 to E06 ran first; later sessions redid only the steps whose scripts changed (the room study for its animation, the UTIAS study for its figure and the preview). `run_all` reruns a step whenever its code or config changes, and between those sessions only the three scripts that draw the visuals changed, so every file in `reports/` is what commit 7327b28 produces. Commit 1969718 only clears an old skip note before the UTIAS figure is drawn.
+Run in MATLAB Online (R2026b) over four sessions on 26 December 2026, resuming from the checkpoint after each finished step; `reports/logs/progress_full.csv` lists every step of every session with its status and time. All 36 tests passed. The studies E01 to E06 ran first; later sessions redid only the steps whose scripts changed (the room study for its animation, the UTIAS study for its figure and the preview). `run_all` reruns a step whenever its code or config changes, and between those sessions only the three scripts that draw the visuals changed, so every file in `reports/` is what commit 9255134 produces. Commit ff558ba only clears an old skip note before the UTIAS figure is drawn.
 
-## Scoring fix after the first full run (commit 5257d65)
+## Scoring fix after the first full run (commit f874463)
 
 While the README was being written from the first full run, the BROAD trial figure showed the error dropping to exactly zero at single samples. Those are samples where the motion-capture truth is missing (NaN). `fuse.eval.attitude_errors` clamped with `min(x, 1)`, and MATLAB's `min` skips NaN, so a missing sample became `acos(1) = 0`: an error of zero inside every BROAD RMSE (reproduction, tuning and test) and in the figures. The TUM VI scoring already kept only samples with truth (`d.valid`), so its numbers were not affected; its time-series figure was. The clamp now keeps NaN (`'includenan'`), a test (`missing_reference_gives_nan`) covers it, and the same flag went into `fuse.quat.angle`. Before the final run, `run_all` also gained an output check, and `e01` and `e07` write summary tables (`sim_recovery_summary.csv`, `utias_summary.csv`) so that every README number is read from a table. The results below are from the final full run.
 
-## Final full run (code of commit fd57143)
+## Final full run (code of commit 9bba393)
 
-Run in MATLAB Online (R2026b) on 27 December 2026 from a git archive of commit fd57143 without `reports/` and `assets/`, into a fresh checkpoint folder. The design, test (37 of 37 passed), Allan and BROAD steps finished; then MATLAB Online disconnected during the TUM VI room step. The same command on a fresh copy of the archive restored those four steps from this run's own checkpoint and ran the other six. `reports/logs/progress_full.csv` lists every step once with its time (about 26 minutes in all), and the output check ended with `RUN CHECK: PASS` (`reports/logs/run_check_full.txt`). Compared with the first full run, the BROAD tables changed and the figures were redrawn; the Allan, TUM VI, robot and simulation tables are byte for byte the same, and so is the animation. The BROAD reproduction now matches the published total RMSE to within 0.0001°.
+Run in MATLAB Online (R2026b) on 27 December 2026 from a git archive of commit 9bba393 without `reports/` and `assets/`, into a fresh checkpoint folder. The design, test (37 of 37 passed), Allan and BROAD steps finished; then MATLAB Online disconnected during the TUM VI room step. The same command on a fresh copy of the archive restored those four steps from this run's own checkpoint and ran the other six. `reports/logs/progress_full.csv` lists every step once with its time (about 26 minutes in all), and the output check ended with `RUN CHECK: PASS` (`reports/logs/run_check_full.txt`). Compared with the first full run, the BROAD tables changed and the figures were redrawn; the Allan, TUM VI, robot and simulation tables are byte for byte the same, and so is the animation. The BROAD reproduction now matches the published total RMSE to within 0.0001°.
 
 ## E01 Allan deviation of a real IMU at rest (TUM VI)
 
