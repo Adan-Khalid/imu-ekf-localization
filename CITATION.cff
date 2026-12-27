@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "IMU Attitude and EKF Robot Localization, Tuned from Measured Sensor Noise"
 type: software
+version: 1.0.0
+date-released: 2026-12-27
 authors:
   - family-names: Khalid
     given-names: Adan
