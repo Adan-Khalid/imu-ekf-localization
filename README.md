@@ -145,7 +145,7 @@ Tested in MATLAB R2026b (MATLAB Online). Base MATLAB only, no toolbox. The run d
 
 ```matlab
 % in MATLAB, from the repository folder
-run_all('quick')   % a few minutes: short pieces of every dataset, all tests, figures in reports/quick
+run_all('quick')   % smoke run: short pieces of every dataset, all tests, figures in reports/quick
 run_all('full')    % everything, into reports/: about 26 minutes in MATLAB Online, most of it downloads and BROAD
 ```
 

@@ -92,7 +92,7 @@ The dataset page states no licence. The data is used on these terms: the IJRR pa
 
 ## D14. Run time
 
-The quick mode runs every step on short data in a few minutes and catches errors before the full run. The full run's time per step is logged in `reports/logs/progress_full.csv`.
+The quick mode runs every step on short data and catches errors before the full run. The full run's time per step is logged in `reports/logs/progress_full.csv`.
 
 ## D15. Own code only
 
